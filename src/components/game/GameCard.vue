@@ -84,6 +84,14 @@
     >
       🛡{{ resistance }}
     </span>
+    <span
+      v-if="customCounter"
+      :key="`custom-${customCounter}`"
+      class="game-card__badge game-card__badge--custom"
+      title="Compteurs"
+    >
+      {{ customCounter }}
+    </span>
 
     <!-- ── Overlay de combat (Attaquant / Bloquant semi-transparent) ── -->
     <div
@@ -122,6 +130,7 @@ import { elementColor } from "@/config/elementColors";
 import { useCardPreview } from "@/composables/useCardPreview";
 import { useBoardDnd } from "@/composables/useBoardDnd";
 import { useGameStore } from "@/stores/gameStore";
+import { getTokenCard, isTokenCardId } from "@/game";
 
 const props = defineProps<{
   instance: RedactedInstance;
@@ -223,6 +232,7 @@ const resistance = computed(() => {
 });
 /** Force EFFECTIVE (auras, Vrombyx, jetons) — pas le jeton forceMod brut. */
 const force = computed(() => game.effectiveForceOf(props.instance.instanceId));
+const customCounter = computed(() => props.instance.counters.custom || 0);
 
 const label = computed(() => props.card?.name ?? "Carte");
 const spine = computed(() => elementColor(props.card?.stats?.niveau?.element));
@@ -273,10 +283,21 @@ const willDie = computed(
   () => game.combatPreview?.lethal.includes(props.instance.instanceId) ?? false,
 );
 
+const tokenCard = computed(() => {
+  if (props.card && isTokenCardId(props.card.id)) return props.card;
+  const id = props.instance.cardId;
+  if (isTokenCardId(id)) return getTokenCard(id);
+  const instId = props.instance.instanceId;
+  if (isTokenCardId(instId)) return getTokenCard(instId);
+  return null;
+});
+
 const imgSrc = computed(() => {
   if (hidden.value) return "/images/card-back.webp";
   if (props.card?.imageUrl) return props.card.imageUrl;
+  if (tokenCard.value?.imageUrl) return tokenCard.value.imageUrl;
   const id = props.instance.cardId as string;
+  if (!id) return "/images/card-back.webp";
   const isHero = props.card?.mainType === "Héros";
   const cleanId = id.replace(/_(recto|verso)$/, "");
   const base = isHero
@@ -290,6 +311,7 @@ const ariaLabel = computed(() => {
   const parts = [label.value];
   if (tapped.value) parts.push("inclinée");
   if (damage.value) parts.push(`${damage.value} dommage(s)`);
+  if (customCounter.value) parts.push(`${customCounter.value} compteur(s)`);
   if (combatRole.value) parts.push(combatRole.value);
   if (willDie.value) parts.push("sera détruite si le combat est résolu");
   return parts.join(", ");
@@ -455,6 +477,14 @@ const ariaLabel = computed(() => {
   color: #fff;
   font-size: 0.65rem;
   letter-spacing: 0.5px;
+}
+.game-card__badge--custom {
+  top: 26px;
+  right: 3px;
+  background: linear-gradient(180deg, #0ea5e9, #0284c7);
+  border: 1px solid #38bdf8;
+  color: #fff;
+  font-size: 0.75rem;
 }
 
 /* ── Overlays de combat (Attaquant / Bloquant) ── */

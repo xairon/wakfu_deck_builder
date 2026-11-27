@@ -1458,6 +1458,22 @@
           </template>
           <!-- CADRE — effets « ±N Force » joués à la main : compteur nommé
                « force », public et LU PAR LE COMBAT SERVEUR (effectiveForce). -->
+          <button
+            class="gbtn gbtn--counter"
+            data-testid="bump-custom-up"
+            title="Ajouter un compteur (+1)"
+            @click="bumpCustomCounter(1)"
+          >
+            + Ctr
+          </button>
+          <button
+            class="gbtn gbtn--counter"
+            data-testid="bump-custom-down"
+            title="Retirer un compteur (−1)"
+            @click="bumpCustomCounter(-1)"
+          >
+            − Ctr
+          </button>
           <template v-if="store.manualTable">
             <button
               class="gbtn gbtn--counter"
@@ -1661,7 +1677,7 @@
           <div
             v-for="(inst, idx) in myDeckCards"
             :key="inst.instanceId"
-            class="gpilebrowser__slot"
+            class="gpilebrowser__slot gpilebrowser__slot--hover-actions"
           >
             <div class="gpilebrowser__pos">
               #{{ idx + 1 }}
@@ -2017,10 +2033,11 @@
               @click="selectDraftTokenCard(card)"
             >
               <img
-                :src="getThumbPath(card.id)"
+                :src="getCardThumbPath(card)"
                 :alt="card.name"
                 class="gtokendialog__draft-thumb"
                 loading="lazy"
+                @error="onTokenImgError"
               />
               <span class="gtokendialog__draft-name">{{ card.name }}</span>
               <span
@@ -2173,7 +2190,7 @@ import CardZoomModal from "@/components/card/CardZoomModal.vue";
 
 import { recetteOf } from "@/game/rules";
 import { chifumiActingSeat } from "@/game/ai/botPolicy";
-import { getThumbPath } from "@/utils/imagePaths";
+import { getThumbPath, getCardThumbPath } from "@/utils/imagePaths";
 import { elementColor } from "@/config/elementColors";
 import { useBoardDnd } from "@/composables/useBoardDnd";
 import { useAccessibility } from "@/composables/useAccessibility";
@@ -2223,7 +2240,7 @@ function resolveCard(cardId: string | null): Card | null {
       }
     }
   }
-  return null;
+  return store.resolveInstanceCard(cardId);
 }
 
 onMounted(() => {
@@ -2559,13 +2576,53 @@ const tokenForce = ref(1);
 const tokenElement = ref("");
 const selectedDraftCard = ref<Card | null>(null);
 
-/** Cartes jetons élémentaires officielles de l'extension Draft (Terra, Aero, Pyro, Akwa). */
+/** Cartes jetons élémentaires officielles de l'extension Draft (Terra, Aero, Pyro, Akwa) + Jeton Neutre (Neutro). */
 const draftTokenCards = computed<Card[]>(() => {
-  return cardStore.cards.filter(
+  const cards = [...cardStore.cards.filter(
     (c) =>
       c.extension?.name?.toLowerCase() === "draft" &&
       c.mainType === "Allié Élémentaire",
-  );
+  )];
+  // Si Neutro n'est pas déjà dans le catalogue, on ajoute sa carte synthétique
+  if (!cards.some((c) => c.id === "neutro-draft")) {
+    cards.push({
+      id: "neutro-draft",
+      name: "Neutro",
+      mainType: "Allié Élémentaire",
+      subTypes: [],
+      extension: {
+        name: "Draft",
+        id: "draft",
+        number: "5/5",
+        shortUrl: "",
+      },
+      rarity: "Commune",
+      elements: [],
+      stats: {
+        niveau: { value: 1, element: "Neutre" },
+        force: { value: 1, element: "Neutre" },
+      },
+      effects: [
+        {
+          description: "Le Neutro ne peut ni attaquer, ni bloquer.",
+          isOncePerTurn: false,
+          requiresIncline: false,
+          coverage: "auto",
+        },
+        {
+          description: "Le Neutro ne peut pas porter d’Équipement.",
+          isOncePerTurn: false,
+          requiresIncline: false,
+          coverage: "auto",
+        },
+      ],
+      keywords: [],
+      artists: ["Ankama"],
+      notes: [],
+      imageUrl: "/images/cards/neutro-draft.webp",
+    } as Card);
+  }
+  return cards;
 });
 
 function selectDraftTokenCard(card: Card): void {
@@ -2577,6 +2634,15 @@ function selectDraftTokenCard(card: Card): void {
 
 function clearDraftTokenSelection(): void {
   selectedDraftCard.value = null;
+}
+
+function onTokenImgError(e: Event): void {
+  const img = e.target as HTMLImageElement;
+  if (img.src.includes("/thumbs/")) {
+    img.src = img.src.replace("/thumbs/", "/");
+  } else if (!img.src.endsWith("/images/card-back.webp")) {
+    img.src = "/images/card-back.webp";
+  }
 }
 
 function submitToken(): void {
@@ -3655,6 +3721,13 @@ function bumpSelectedResistance(delta: number): void {
 function bumpForce(delta: number): void {
   if (selectedInst.value)
     store.adjustCounter(selectedInst.value.instanceId, "force", delta);
+  selectedId.value = null;
+}
+
+// Compteur incrémentable générique persistant sur n'importe quelle carte.
+function bumpCustomCounter(delta: number): void {
+  if (selectedInst.value)
+    store.adjustCounter(selectedInst.value.instanceId, "custom", delta);
   selectedId.value = null;
 }
 
@@ -4946,6 +5019,37 @@ function manaBonus(seat: Seat): boolean {
   gap: 3px;
   justify-content: center;
 }
+/* En mode recherche dans le deck : gain d'espace en révélant les actions uniquement au survol / focus */
+.gpilebrowser__slot--hover-actions {
+  position: relative;
+}
+.gpilebrowser__slot--hover-actions .gpilebrowser__actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-top: 0;
+  padding: 6px 4px;
+  background: linear-gradient(
+    to top,
+    rgba(15, 12, 9, 0.96) 0%,
+    rgba(15, 12, 9, 0.88) 75%,
+    rgba(15, 12, 9, 0) 100%
+  );
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 5;
+}
+.gpilebrowser__slot--hover-actions:hover .gpilebrowser__actions,
+.gpilebrowser__slot--hover-actions:focus-within .gpilebrowser__actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
 .gbtn--banish {
   background: rgba(147, 51, 234, 0.32);
   color: #e9d5ff;
@@ -4978,7 +5082,7 @@ function manaBonus(seat: Seat): boolean {
 }
 .gtokendialog__draft-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
 }
 .gtokendialog__draft-card {

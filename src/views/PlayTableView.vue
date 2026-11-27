@@ -158,15 +158,9 @@
               Prenez le contrôle des deux joueurs en local pour tester vos decks, vos combos et vos stratégies librement.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-base-content/10" @click.stop>
-            <label class="label cursor-pointer justify-start gap-2 p-0">
-              <input
-                v-model="customCardsAllowed.solo"
-                type="checkbox"
-                class="checkbox checkbox-xs checkbox-accent"
-              />
-              <span class="label-text text-xs">Autoriser les Custom Cards</span>
-            </label>
+          <div class="mt-4 pt-3 border-t border-base-content/10 flex items-center justify-between text-xs text-base-content/60">
+            <span>Mode Sandbox local</span>
+            <span class="badge badge-ghost badge-xs">Customs autorisées</span>
           </div>
         </div>
 
@@ -214,75 +208,44 @@
               Partie guidée pas à pas contre l'ordinateur avec les decks officiels d'Incarnam entièrement automatisés.
             </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-base-content/10" @click.stop>
-            <label class="label cursor-pointer justify-start gap-2 p-0">
-              <input
-                v-model="customCardsAllowed.tutorial"
-                type="checkbox"
-                class="checkbox checkbox-xs checkbox-secondary"
-              />
-              <span class="label-text text-xs">Autoriser les Custom Cards</span>
-            </label>
+          <div class="mt-4 pt-3 border-t border-base-content/10 flex items-center justify-between text-xs text-base-content/60">
+            <span>Apprentissage interactif</span>
+            <span class="badge badge-ghost badge-xs">Customs autorisées</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Apprendre en jouant (partie guidée-puis-libre contre l'IA locale) -->
-    <section v-if="selectedGameMode === 'tutorial'" class="border border-secondary/30 bg-secondary/[0.04] p-5 rounded-xl">
+    <section v-if="selectedGameMode === 'tutorial'" class="border border-secondary/30 bg-secondary/[0.04] p-5 rounded-xl space-y-3">
       <div>
         <p class="eyebrow text-secondary">Apprendre en jouant</p>
-        <p class="mt-1 text-sm text-base-content/65">
-          Une partie complète contre l'ordinateur, guidée pas à pas au début
-          (mulligan, jouer, attaquer, défendre) puis libre.
-          <span class="font-semibold text-base-content/80"
-            >Ici, tout est automatisé pour toi : coûts, combat, victoire — et
-            les effets des cartes.</span
-          >
-          C'est pourquoi seuls les decks starter d'Incarnam sont proposés : ce
-          sont les seuls dont chaque effet est programmé.
+        <p class="mt-1 text-sm text-base-content/80">
+          Une partie complète contre l'ordinateur qui <strong>guide et automatise toutes tes premières actions</strong>
+          (mulligan, première pose d'Allié, gestion des Ressources et attaques).
+        </p>
+        <p class="mt-2 text-xs text-base-content/70">
+          <span class="font-semibold text-secondary">À noter :</span> Dans ce mode tutoriel, les coûts, le combat, la victoire et les effets des cartes Incarnam sont entièrement automatisés pour faciliter l'apprentissage. 
+          <strong>En revanche, les autres modes de jeu (Seul contre soi-même, 1v1 En Ligne, 2v2) ne sont pas automatisés de la même manière</strong> : ils se jouent comme sur une vraie table de jeu avec gestion manuelle et libre des effets et des règles du TCG Wakfu.
         </p>
       </div>
-      <div class="mt-4 flex flex-wrap items-end gap-4">
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="text-base-content/60">Ton deck</span>
-          <select
-            v-model="botMyDeckId"
-            class="select select-bordered select-sm w-56 bg-base-200"
-            data-testid="vsbot-my-deck"
-          >
-            <option
-              v-for="d in INCARNAM_STARTERS"
-              :key="'s' + d.id"
-              :value="d.id"
-            >
-              {{ d.name }}
-            </option>
-          </select>
-        </label>
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="text-base-content/60">Deck de l'ordinateur</span>
-          <select
-            v-model="botOppDeckId"
-            class="select select-bordered select-sm w-56 bg-base-200"
-            data-testid="vsbot-opp-deck"
-          >
-            <option
-              v-for="d in INCARNAM_STARTERS"
-              :key="'o' + d.id"
-              :value="d.id"
-            >
-              {{ d.name }}
-            </option>
-          </select>
-        </label>
+      <div class="mt-4 flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2 px-3 py-2 bg-base-200/80 rounded-lg border border-base-content/10 text-sm">
+          <span class="text-base-content/60">Ton deck :</span>
+          <span class="font-semibold text-primary">Iop (Bruss Ouilis)</span>
+        </div>
+        <div class="text-base-content/40 font-bold text-xs uppercase tracking-wider">VS</div>
+        <div class="flex items-center gap-2 px-3 py-2 bg-base-200/80 rounded-lg border border-base-content/10 text-sm">
+          <span class="text-base-content/60">Adversaire :</span>
+          <span class="font-semibold text-secondary">Féca (Poum Ondacié)</span>
+        </div>
         <button
           class="btn btn-secondary btn-sm"
-          :disabled="!cardStore.cards.length || !botMyDeckId || !botOppDeckId"
+          :disabled="!cardStore.cards.length"
           data-testid="vsbot-start"
           @click="startVsBot"
         >
-          🎓 Apprendre en jouant
+          🎓 Commencer le tutoriel
         </button>
       </div>
     </section>
@@ -1108,6 +1071,9 @@
          mode d'apprentissage (plus de coach à étapes forcées). -->
     <RuleAssistant />
 
+    <!-- Objectifs et guide pas à pas du Tutoriel d'Apprentissage -->
+    <TutorialObjectiveBar />
+
     <!-- Sons de table (repères discrets — pioche, pose, combat, fin de partie).
          Sans rendu ; coupable via le bouton « Son » du bandeau. -->
     <GameSoundLayer />
@@ -1196,8 +1162,7 @@
     <ManualEffectReminders />
     <InGameChat v-if="store.matchPhase !== 'lobby'" />
 
-    <!-- Accueil « Apprendre en jouant » : but + fonctionnement, une seule fois au
-         démarrage — affiché AU-DESSUS du mulligan, qu'il révèle en se fermant. -->
+    <!-- Accueil « Apprendre en jouant » : début didactique et immersif du tutoriel -->
     <Transition name="ovl">
       <div
         v-if="tutorial.welcomeVisible"
@@ -1205,32 +1170,58 @@
         data-testid="tutorial-welcome"
       >
         <div class="overlay__card overlay__card--wide">
-          <p class="eyebrow text-primary">Apprendre en jouant</p>
-          <h2 class="mt-2 font-display text-3xl">Une vraie partie, guidée</h2>
-          <div class="welcome-body">
+          <p class="eyebrow text-primary">Tutoriel d'Apprentissage — Wakfu TCG</p>
+          <h2 class="mt-2 font-display text-3xl">Bienvenue dans le Monde des Douze !</h2>
+          <div class="welcome-body space-y-3.5 text-sm">
             <p>
-              <strong>But :</strong> réduire les PV du Héros adverse à 0, ou
-              faire monter ton Héros au Niveau 3 (18 XP). Tu joues en bas ; le
-              premier joueur est tiré au sort.
+              Ce tutoriel va t'apprendre à jouer au jeu de cartes à collectionner <strong>Wakfu TCG</strong> au travers d'une véritable partie pas à pas. Chaque point important des règles te sera expliqué au fil de tes actions !
             </p>
-            <p>
-              <strong>Tout est automatisé pour toi</strong> — coûts en
-              Ressources, combat, victoire et effets des cartes. Un encart en
-              haut du plateau (l'assistant de règles) te dit à tout moment ce
-              que tu peux faire et pourquoi un coup est refusé.
-            </p>
-            <p>
-              On commence par ta <strong>main de départ</strong> : garde-la, ou
-              refais-la (une carte de moins). Ensuite, à toi de jouer —
-              librement.
-            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-base-200/90 border border-primary/20">
+                <span class="font-bold text-primary">👑 Deux conditions de Victoire :</span>
+                <p class="text-base-content/80 mt-1">
+                  • Terrasser le Héros adverse en amenant ses <strong>PV à 0</strong>.<br>
+                  • OU faire monter ton Héros au <strong>Niveau 3 (18 XP)</strong>.
+                </p>
+              </div>
+
+              <div class="p-2.5 rounded-lg bg-base-200/90 border border-secondary/20">
+                <span class="font-bold text-secondary">🎯 Déroulement automatisé & guidé :</span>
+                <p class="text-base-content/80 mt-1">
+                  Au début, <strong>un tour de chaque joueur est joué automatiquement</strong> pour te montrer comment poser les cartes et leur impact ! Ensuite, une bannière d'objectifs te guidera pas à pas.
+                </p>
+              </div>
+            </div>
+
+            <!-- Commandes et raccourcis essentiels -->
+            <div class="p-3 rounded-lg bg-base-200/95 border border-info/30 text-xs space-y-1.5">
+              <span class="font-bold text-info flex items-center gap-1.5">
+                <span>🎮</span> Commandes rapides indispensables :
+              </span>
+              <ul class="space-y-1 text-base-content/85 pl-1">
+                <li>
+                  • <strong>Ctrl + Clic</strong> : En attaque, sélectionne tes attaquants puis <strong>Ctrl + Clic</strong> sur la cible adverse (Héros, Allié ou Havre-Sac). En défense, <strong>Ctrl + Clic</strong> sur ton bloqueur puis <strong>Ctrl + Clic</strong> sur l'attaquant adverse à intercepter.
+                </li>
+                <li>
+                  • <strong>Clic Droit</strong> : Permet d'<strong>incliner ou redresser</strong> instantanément n'importe quelle carte en jeu pour produire des ressources ou modifier son état.
+                </li>
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-lg bg-base-200/80 border border-warning/30 text-xs">
+              <span class="font-bold text-warning">⚠️ Note sur les autres modes de jeu :</span>
+              <p class="mt-1 text-base-content/75">
+                Seul ce <strong>Tutoriel d'Apprentissage</strong> est automatisé et scénarisé étape par étape. Les autres modes de l'application (<em>Seul contre soi-même</em>, <em>1v1 En Ligne</em> et <em>2v2 En Équipe</em>) ne sont <strong>pas automatisés</strong> : ils fonctionnent comme une véritable table de jeu physique où les joueurs manipulent librement leurs cartes, résolvent leurs effets et appliquent leurs règles.
+              </p>
+            </div>
           </div>
           <button
-            class="btn btn-primary mt-6"
+            class="btn btn-primary mt-6 w-full sm:w-auto px-8"
             data-testid="tutorial-welcome-start"
             @click="tutorial.dismissWelcome()"
           >
-            Commencer
+            Prêt ? Lancer le tutoriel ! 🚀
           </button>
         </div>
       </div>
@@ -1595,6 +1586,9 @@
 
     <!-- Fin de partie : animation plein écran Victoire / Défaite -->
     <VictoryDefeatOverlay />
+
+    <!-- Fin du tutoriel : bilan didactique et félicitations -->
+    <TutorialCompletionModal />
   </div>
 </template>
 
@@ -1619,6 +1613,8 @@ import EffectSpotlight from "@/components/game/EffectSpotlight.vue";
 import TurnBanner from "@/components/game/TurnBanner.vue";
 import EffectActivationBanner from "@/components/game/EffectActivationBanner.vue";
 import VictoryDefeatOverlay from "@/components/game/VictoryDefeatOverlay.vue";
+import TutorialObjectiveBar from "@/components/game/TutorialObjectiveBar.vue";
+import TutorialCompletionModal from "@/components/game/TutorialCompletionModal.vue";
 import RuleAssistant from "@/components/game/RuleAssistant.vue";
 import GameSoundLayer from "@/components/game/GameSoundLayer.vue";
 import { useGameSounds } from "@/composables/useGameSounds";
@@ -1689,7 +1685,7 @@ const customCardsAllowed = ref<{
   solo: true,
   online1v1: true,
   multi2v2: true,
-  tutorial: false,
+  tutorial: true,
 });
 
 watch(
@@ -1697,9 +1693,10 @@ watch(
     customCardsAllowed.value.solo,
     customCardsAllowed.value.online1v1,
     customCardsAllowed.value.multi2v2,
+    customCardsAllowed.value.tutorial,
   ],
-  ([soloAllowed, onlineAllowed, multiAllowed]) => {
-    if ((soloAllowed || onlineAllowed || multiAllowed) && cardStore.customCards.length === 0) {
+  ([soloAllowed, onlineAllowed, multiAllowed, tutorialAllowed]) => {
+    if ((soloAllowed || onlineAllowed || multiAllowed || tutorialAllowed) && cardStore.customCards.length === 0) {
       void cardStore.loadCustomCards();
     }
   },
@@ -1768,10 +1765,9 @@ onUnmounted(() => {
 });
 const route = useRoute();
 // Deep-link `?tutorial=1` : lance « Apprendre en jouant » avec deux starters par
-// défaut (le joueur pourra rejouer avec le deck de son choix via le lobby).
 function startTutorial(): void {
-  const mine = starterToDeck(INCARNAM_STARTERS[0]?.id ?? "");
-  const opp = starterToDeck(INCARNAM_STARTERS[1]?.id ?? "");
+  const mine = starterToDeck(TUTORIAL_PLAYER_DECK_ID);
+  const opp = starterToDeck(TUTORIAL_OPPONENT_DECK_ID);
   if (!mine || !opp) {
     toast.addToast(
       "Impossible de préparer le tutoriel (cartes indisponibles).",
@@ -1816,15 +1812,107 @@ const sortedOfficialDecks = computed(() =>
 const INCARNAM_STARTERS = OFFICIAL_DECKS.filter(
   (d) => d.extension === "incarnam",
 ).sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
-// Decks jouables : uniquement les starters Incarnam (les seuls dont TOUS les
-// effets sont automatisés) — valeur = id du deck officiel. « Apprendre en jouant »
-// tient ainsi sa promesse « tout est résolu pour toi » (cf. assistEffects=true).
-const botMyDeckId = ref<string>(INCARNAM_STARTERS[0]?.id ?? "");
-const botOppDeckId = ref<string>(INCARNAM_STARTERS[1]?.id ?? "");
+
+// Decks du tutoriel : deux listes calibrées, fiables et 100 % automatisables sans erreur
+// (Joueur : Iop / Bruss Ouilis avec 18 Alliés niveau 1 et 4 Actions ;
+//  Ordinateur : Féca / Poum Ondacié avec 18 Alliés niveau 1 et 4 Actions).
+const TUTORIAL_PLAYER_DECK_ID = "tutorial-player-iop";
+const TUTORIAL_OPPONENT_DECK_ID = "tutorial-ai-feca";
+
+const TUTORIAL_PLAYER_CONFIG = {
+  id: TUTORIAL_PLAYER_DECK_ID,
+  name: "Iop (Bruss Ouilis)",
+  hero: "Bruss Ouilis",
+  havreSac: "Havre Sac du Bouftou",
+  cards: [
+    // 18 Alliés Niveau 1 (Terre / Neutre sans effet ou ressource)
+    { name: "Boufton Blanc", quantity: 3 },
+    { name: "Tomla Klass", quantity: 3 },
+    { name: "Demi Moon", quantity: 3 },
+    { name: "Larve Verte", quantity: 3 },
+    { name: "Arakne", quantity: 3 },
+    { name: "Piou Vert", quantity: 3 },
+    // 12 Alliés Niveau 2 (simples et directs)
+    { name: "Bouftou", quantity: 3 },
+    { name: "Berger Porkass", quantity: 3 },
+    { name: "L'Homme Ours", quantity: 3 },
+    { name: "Jicé Aouaire", quantity: 3 },
+    // 6 Alliés Niveau 3
+    { name: "Craqueleur", quantity: 3 },
+    { name: "Chef de Guerre Bouftou", quantity: 3 },
+    // 4 Actions
+    { name: "Charge", quantity: 2 },
+    { name: "Parchemin de Force", quantity: 2 },
+    // 8 Terrains & Équipements
+    { name: "Forêts d'Astrub", quantity: 3 },
+    { name: "Temple Iop", quantity: 1 },
+    { name: "Marteau du Bouftou", quantity: 2 },
+    { name: "Scaranneau Blanc", quantity: 2 },
+  ],
+};
+
+const TUTORIAL_AI_CONFIG = {
+  id: TUTORIAL_OPPONENT_DECK_ID,
+  name: "Féca (Poum Ondacié)",
+  hero: "Poum Ondacié",
+  havreSac: "Havre Sac du Prespic",
+  cards: [
+    // 18 Alliés Niveau 1 (Feu / Neutre sans effet ou ressource)
+    { name: "Larve Orange", quantity: 3 },
+    { name: "Gobelinet", quantity: 3 },
+    { name: "Chevaucheur Gobelin", quantity: 3 },
+    { name: "Shiffer Van Brushing", quantity: 3 },
+    { name: "Fofy Fafié", quantity: 3 },
+    { name: "Piou Rouge", quantity: 3 },
+    // 12 Alliés Niveau 2 & 3 (simples)
+    { name: "Dragodinde Rousse Sauvage", quantity: 3 },
+    { name: "Amal Odoua", quantity: 3 },
+    { name: "Bwork", quantity: 3 },
+    { name: "Bwork Mage", quantity: 3 },
+    // 4 Actions
+    { name: "Parchemin d'Intelligence", quantity: 2 },
+    { name: "Parchemin Blanc", quantity: 2 },
+    // 14 Terrains & Équipements
+    { name: "Mines d'Astrub", quantity: 3 },
+    { name: "Temple Féca", quantity: 1 },
+    { name: "Dora", quantity: 2 },
+    { name: "Ceinture du Prespic", quantity: 3 },
+    { name: "Cape du Prespic", quantity: 3 },
+    { name: "Anneau du Prespic", quantity: 2 },
+  ],
+};
+
 function resolveCardByName(name: string): Card | null {
   return cardStore.cards.find((c) => c.name === name) ?? null;
 }
+
+function buildCustomTutorialDeck(config: typeof TUTORIAL_PLAYER_CONFIG): Deck | null {
+  const heroCard = resolveCardByName(config.hero);
+  const havreSacCard = resolveCardByName(config.havreSac);
+  if (!heroCard || !havreSacCard) return null;
+
+  const deckCards: { card: Card; quantity: number }[] = [];
+  for (const item of config.cards) {
+    const card = resolveCardByName(item.name);
+    if (!card) return null;
+    deckCards.push({ card, quantity: item.quantity });
+  }
+
+  return {
+    id: "vsbot-" + config.id,
+    name: config.name,
+    hero: heroCard as any,
+    havreSac: havreSacCard as any,
+    cards: deckCards,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 function starterToDeck(id: string): Deck | null {
+  if (id === TUTORIAL_PLAYER_DECK_ID) return buildCustomTutorialDeck(TUTORIAL_PLAYER_CONFIG);
+  if (id === TUTORIAL_OPPONENT_DECK_ID) return buildCustomTutorialDeck(TUTORIAL_AI_CONFIG);
+
   const od = INCARNAM_STARTERS.find((d) => d.id === id);
   if (!od) return null;
   const b = buildOfficialDeck(od, resolveCardByName);
@@ -1839,12 +1927,9 @@ function starterToDeck(id: string): Deck | null {
     updatedAt: new Date().toISOString(),
   };
 }
-function resolveMyBotDeck(): Deck | null {
-  return starterToDeck(botMyDeckId.value);
-}
 function startVsBot(): void {
-  const mine = resolveMyBotDeck();
-  const opp = starterToDeck(botOppDeckId.value);
+  const mine = starterToDeck(TUTORIAL_PLAYER_DECK_ID);
+  const opp = starterToDeck(TUTORIAL_OPPONENT_DECK_ID);
   if (!mine || !opp) {
     toast.addToast("Deck indisponible (cartes non chargées ?).", {
       type: "warning",
@@ -2438,22 +2523,35 @@ const resumable = ref<{
 } | null>(null);
 
 /** Reprend la partie en cours détectée (reconnexion + reconstruction du plateau). */
-function resumeGame(): void {
+async function resumeGame(): Promise<void> {
   const g = resumable.value;
   if (!g) return;
   resumable.value = null;
-  const user = authStore.user;
-  const myName =
-    pseudonym.value ||
-    user?.displayName ||
-    generateRandomFallback(user?.id);
-  store.connectOnline(
-    g.gameId,
-    g.seat,
-    onlineTransport,
-    onlineDeck.value,
-    myName,
-  );
+  onlineBusy.value = true;
+  createdCode.value = ""; // Ne pas afficher l'écran d'attente d'hébergement lors d'une reprise
+  try {
+    const user = authStore.user;
+    const myName =
+      pseudonym.value ||
+      user?.displayName ||
+      generateRandomFallback(user?.id);
+    store.connectOnline(
+      g.gameId,
+      g.seat,
+      onlineTransport,
+      onlineDeck.value,
+      myName,
+    );
+    // On bascule la phase de match vers playing immédiatement pour afficher le plateau
+    store.matchPhase = "playing";
+    await store.resyncOnline();
+  } catch (e) {
+    store.disconnectOnline();
+    onlineError.value = await fnErrorMessage(e);
+    toast.error(`Impossible de reprendre la partie : ${onlineError.value}`);
+  } finally {
+    onlineBusy.value = false;
+  }
 }
 
 /** Abandonne la partie en cours détectée (forfait serveur) sans s'y reconnecter. */
@@ -2707,9 +2805,13 @@ async function spectateHostedLobby(lobby: HostedLobbyInfo): Promise<void> {
 }
 
 // En ligne : tant que la mise en place (GAME_STARTED) n'est pas arrivée, écran
-// d'attente avec le code de salon (l'hôte le partage à l'adversaire).
+// d'attente avec le code de salon (l'hôte qui attend un adversaire).
 const onlineWaiting = computed(
-  () => store.online && store.state.monde.length === 0,
+  () =>
+    store.online &&
+    !store.isSpectator &&
+    Boolean(createdCode.value) &&
+    store.state.monde.length === 0,
 );
 
 // Adversaire absent en pleine partie : on affiche le bandeau de grâce. Une fois
@@ -3235,18 +3337,18 @@ watch(
 );
 
 watch(
-  () => store.matchPhase,
-  (phase) => {
+  () => [store.matchPhase, store.events.length],
+  ([phase]) => {
     if (phase === "finished") {
       unpublishLobby?.();
       unpublishLobby = null;
     } else if (phase === "playing" || phase === "mulligan") {
       // Si on héberge un salon (1v1 ou 2v2), mettre à jour la publication en cours
-      if (store.online && !store.isSpectator && unpublishLobby) {
+      if (store.online && !store.isSpectator) {
         const is2v2 = store.mode === "2v2";
         const code = is2v2 ? (active2v2Lobby.value?.code ?? "") : createdCode.value;
         const myName = pseudonym.value || authStore.user?.displayName || "Hôte";
-        if (code) {
+        if (code && (unpublishLobby || createdCode.value || is2v2)) {
           unpublishLobby?.();
           unpublishLobby = publishHostedLobby({
             code,
