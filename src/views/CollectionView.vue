@@ -845,10 +845,6 @@ function onConfirmCancel() {
 }
 
 // ── Mode sélection multiple ────────────────────────────────────────────────
-// La barre d'actions groupées vit maintenant DANS le panneau « Progression »
-// (CollectionCompletion) : activer la sélection ouvre donc aussi ce panneau,
-// et le fermer quitte la sélection (sinon la sélection resterait active sans
-// aucun moyen d'agir dessus).
 // La barre d'actions groupées est accessible QUE « Progression » soit ouverte
 // ou non (nichée dans CollectionCompletion si ouverte, sinon affichée seule
 // juste au-dessus de la grille) — les deux options sont indépendantes.
