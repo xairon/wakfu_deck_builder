@@ -71,6 +71,17 @@ describe("publicCollectionService.getPublicCollectionByUsername", () => {
     });
   });
 
+  it("devrait échapper % et _ pour qu'un pseudo ne serve pas de motif", async () => {
+    const ilike = vi.fn(() => ({
+      maybeSingle: () => Promise.resolve({ data: null, error: null }),
+    }));
+    supabaseStub = { from: () => ({ select: () => ({ ilike }) }) };
+
+    await getPublicCollectionByUsername("a_b%c");
+
+    expect(ilike).toHaveBeenCalledWith("username", "a\\_b\\%c");
+  });
+
   it("devrait renvoyer 'not_found' si le pseudo n'existe pas", async () => {
     stub({ profile: null });
     await expect(getPublicCollectionByUsername("inconnu")).resolves.toEqual({

@@ -34,7 +34,10 @@ export async function getPublicCollectionByUsername(
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("user_id, username, collection_public")
-    .ilike("username", clean)
+    // `ilike` = comparaison insensible à la casse, comme l'index unique
+    // lower(username) ; on échappe `%`, `_` et `\` (autorisés dans un pseudo)
+    // pour qu'un pseudo ne serve pas de motif et ne résolve pas un autre compte.
+    .ilike("username", clean.replace(/[\\%_]/g, "\\$&"))
     .maybeSingle();
 
   if (profileError) {
