@@ -1,18 +1,18 @@
 <template>
-  <div class="border border-base-content/15 bg-base-200 p-4 space-y-4">
-    <!-- Recherche et extension -->
-    <div class="flex flex-wrap gap-4 items-center">
-      <div class="flex-1 min-w-[200px]">
+  <div class="border border-base-content/15 bg-base-200 p-3 sm:p-4 space-y-3 sm:space-y-4">
+    <!-- Recherche et actions rapides -->
+    <div class="flex flex-wrap gap-2.5 sm:gap-4 items-center">
+      <div class="flex-1 min-w-[180px]">
         <input
           type="text"
           v-model="searchQuery"
           placeholder="Rechercher une carte…"
-          class="input input-bordered w-full"
+          class="input input-bordered input-sm sm:input-md w-full"
           aria-label="Rechercher une carte"
           @input="emitSearchQuery"
         />
       </div>
-      <label class="flex cursor-pointer items-center gap-2.5">
+      <label class="flex cursor-pointer items-center gap-2">
         <input
           type="checkbox"
           v-model="hideNotOwned"
@@ -21,7 +21,22 @@
         />
         <span class="eyebrow">Masquer les non possédées</span>
       </label>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline sm:hidden gap-1.5"
+        :aria-expanded="mobileFiltersOpen"
+        data-testid="mobile-filters-toggle"
+        @click="mobileFiltersOpen = !mobileFiltersOpen"
+      >
+        <span>Filtres</span>
+        <span v-if="activeFilterCount > 0" class="badge badge-primary badge-xs">
+          {{ activeFilterCount }}
+        </span>
+        <span class="text-xs">{{ mobileFiltersOpen ? "▲" : "▼" }}</span>
+      </button>
     </div>
+
+    <div :class="mobileFiltersOpen ? 'block space-y-3 sm:space-y-4' : 'hidden sm:block sm:space-y-4'">
 
     <!-- Extensions (multi-sélection) -->
     <div class="space-y-1.5">
@@ -126,7 +141,7 @@
       </div>
 
       <!-- Sous-type (multi-sélection) -->
-      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par sous-type">
+      <div class="flex flex-wrap items-center gap-1.5 max-h-28 overflow-y-auto sm:max-h-none" role="group" aria-label="Filtrer par sous-type">
         <span class="eyebrow mr-1">Sous-type</span>
         <button
           v-for="type in subTypes"
@@ -284,18 +299,19 @@
     </div>
 
     <!-- Recherche dans les effets -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
       <span class="eyebrow" id="effect-label">Dans les effets</span>
       <input
         type="text"
         v-model="effectQuery"
         placeholder="Mot-clé d'effet…"
-        class="input input-bordered flex-1"
+        class="input input-bordered input-sm sm:input-md flex-1"
         aria-label="Rechercher dans les effets"
         aria-describedby="effect-label"
         data-testid="filter-effect-query"
         @input="emitEffectQuery"
       />
+    </div>
     </div>
   </div>
 </template>
@@ -305,7 +321,7 @@
  * Composant de filtres pour la vue Collection
  * Permet de filtrer, trier et rechercher des cartes
  */
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 // Props pour recevoir les options de filtre du parent
 const props = defineProps<{
@@ -335,6 +351,22 @@ const props = defineProps<{
   maxForce: number | null;
   effectQuery: string;
 }>();
+
+const mobileFiltersOpen = ref(false);
+
+const activeFilterCount = computed(() => {
+  let count =
+    selectedExtension.value.length +
+    selectedMainType.value.length +
+    selectedSubType.value.length +
+    selectedRarity.value.length +
+    selectedElement.value.length;
+  if (minLevel.value !== null || maxLevel.value !== null) count++;
+  if (minCost.value !== null || maxCost.value !== null) count++;
+  if (minForce.value !== null || maxForce.value !== null) count++;
+  if (effectQuery.value.trim()) count++;
+  return count;
+});
 
 // État local des filtres (synchronisé avec les props)
 const searchQuery = ref(props.searchQuery);
