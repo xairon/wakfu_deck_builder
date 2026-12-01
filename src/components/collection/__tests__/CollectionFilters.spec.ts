@@ -9,14 +9,14 @@ const props = {
   rarities: [],
   elements: [],
   searchQuery: "",
-  selectedExtension: "",
+  selectedExtension: [] as string[],
   hideNotOwned: false,
   selectedSortField: "number",
   isDescending: false,
-  selectedMainType: "",
-  selectedSubType: "",
-  selectedRarity: "",
-  selectedElement: "",
+  selectedMainType: [] as string[],
+  selectedSubType: [] as string[],
+  selectedRarity: [] as string[],
+  selectedElement: [] as string[],
   minLevel: null,
   maxLevel: null,
   minCost: null,
@@ -51,5 +51,16 @@ describe("CollectionFilters — filtres ajoutés", () => {
     // When cleared, v-model.number on an empty string gives "" which is not a number;
     // the emit handler should send null.
     expect(w.emitted("update:min-force")?.at(-1)).toEqual([null]);
+  });
+
+  it("permet la multi-sélection d'éléments (ex: Air + Eau)", async () => {
+    const w = mount(CollectionFilters, {
+      props: { ...props, elements: ["Air", "Eau", "Feu"] },
+    });
+    const airBtn = w.findAll('button').find((b) => b.text() === "Air");
+    const eauBtn = w.findAll('button').find((b) => b.text() === "Eau");
+    await airBtn?.trigger("click");
+    await eauBtn?.trigger("click");
+    expect(w.emitted("update:selected-element")?.at(-1)).toEqual([["Air", "Eau"]]);
   });
 });

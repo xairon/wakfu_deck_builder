@@ -39,11 +39,11 @@
            les cartes de l'extension filtrée (indépendamment des autres
            filtres actifs, pour viser TOUTE l'extension). -->
       <div
-        v-if="isAuthenticated && selectedExtension"
+        v-if="isAuthenticated && selectedExtension.length === 1"
         class="flex flex-wrap items-center gap-3 border border-base-content/15 bg-base-200 px-4 py-3"
       >
         <p class="eyebrow min-w-[220px] flex-1">
-          « {{ selectedExtension }} » : {{ extensionOwnedCount }}/{{
+          « {{ selectedExtension[0] }} » : {{ extensionOwnedCount }}/{{
             cardsInSelectedExtension.length
           }}
           possédées
@@ -711,11 +711,11 @@ const searchQuery = ref("");
 const route = useRoute();
 // Pré-remplit la recherche depuis ?q= (lien « voir la carte » depuis /errata).
 if (typeof route.query.q === "string") searchQuery.value = route.query.q;
-const selectedExtension = ref("");
-const selectedMainType = ref("");
-const selectedSubType = ref("");
-const selectedRarity = ref("");
-const selectedElement = ref("");
+const selectedExtension = ref<string[]>([]);
+const selectedMainType = ref<string[]>([]);
+const selectedSubType = ref<string[]>([]);
+const selectedRarity = ref<string[]>([]);
+const selectedElement = ref<string[]>([]);
 const minLevel = ref<number | null>(null);
 const maxLevel = ref<number | null>(null);
 const minCost = ref<number | null>(null);
@@ -949,9 +949,9 @@ async function handleSelectionAdjust(delta: number, isFoil: boolean) {
 
 // ── Raccourci « extension entière » ────────────────────────────────────────
 const cardsInSelectedExtension = computed(() =>
-  selectedExtension.value
+  selectedExtension.value.length === 1
     ? cardStore.cards.filter(
-        (c) => c.extension?.name === selectedExtension.value,
+        (c) => c.extension?.name === selectedExtension.value[0],
       )
     : [],
 );
@@ -1164,7 +1164,7 @@ const filteredCollection = computed(() => {
     subType: selectedSubType.value,
     rarity: selectedRarity.value,
     // éléments stockés en minuscules — normaliser comme dans l'atelier de deck
-    element: selectedElement.value.toLowerCase(),
+    element: selectedElement.value.map((e) => e.toLowerCase()),
     minLevel: minLevel.value,
     maxLevel: maxLevel.value,
     minCost: minCost.value,

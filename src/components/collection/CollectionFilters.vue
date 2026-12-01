@@ -12,37 +12,6 @@
           @input="emitSearchQuery"
         />
       </div>
-      <select
-        v-model="selectedExtension"
-        class="select select-bordered"
-        aria-label="Filtrer par extension"
-        @change="emitSelectedExtension"
-      >
-        <option value="">Toutes les extensions</option>
-        <!-- Extension custom en tête dans son propre groupe -->
-        <optgroup v-if="customExtension" label="✨ Créations">
-          <option :value="customExtension">{{ customExtension }}</option>
-        </optgroup>
-        <optgroup v-if="customExtension" label="Extensions officielles">
-          <option
-            v-for="extension in extensions"
-            :key="extension"
-            :value="extension"
-          >
-            {{ extension }}
-          </option>
-        </optgroup>
-        <!-- Mode sans custom : liste plate -->
-        <template v-else>
-          <option
-            v-for="extension in extensions"
-            :key="extension"
-            :value="extension"
-          >
-            {{ extension }}
-          </option>
-        </template>
-      </select>
       <label class="flex cursor-pointer items-center gap-2.5">
         <input
           type="checkbox"
@@ -52,6 +21,45 @@
         />
         <span class="eyebrow">Masquer les non possédées</span>
       </label>
+    </div>
+
+    <!-- Extensions (multi-sélection) -->
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="eyebrow">Extensions</span>
+        <button
+          v-if="selectedExtension.length > 0"
+          type="button"
+          class="btn btn-xs btn-ghost text-error h-5 min-h-0 px-1.5"
+          aria-label="Effacer le filtre d'extensions"
+          @click="clearExtension"
+        >
+          ✕ ({{ selectedExtension.length }})
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par extension">
+        <button
+          v-if="customExtension"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedExtension.includes(customExtension) ? 'btn-accent' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedExtension.includes(customExtension)"
+          @click="toggleExtension(customExtension)"
+        >
+          ✨ {{ customExtension }}
+        </button>
+        <button
+          v-for="extension in extensions"
+          :key="extension"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedExtension.includes(extension) ? 'btn-primary' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedExtension.includes(extension)"
+          @click="toggleExtension(extension)"
+        >
+          {{ extension }}
+        </button>
+      </div>
     </div>
 
     <!-- Filtres avancés -->
@@ -92,57 +100,105 @@
         </div>
       </div>
 
-      <!-- Type principal -->
-      <select
-        v-model="selectedMainType"
-        class="select select-bordered"
-        aria-label="Filtrer par type"
-        @change="emitSelectedMainType"
-      >
-        <option value="">Tous les types</option>
-        <option v-for="type in mainTypes" :key="type" :value="type">
+      <!-- Type principal (multi-sélection) -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par type">
+        <span class="eyebrow mr-1">Type</span>
+        <button
+          v-for="type in mainTypes"
+          :key="type"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedMainType.includes(type) ? 'btn-primary' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedMainType.includes(type)"
+          @click="toggleMainType(type)"
+        >
           {{ type }}
-        </option>
-      </select>
+        </button>
+        <button
+          v-if="selectedMainType.length > 0"
+          type="button"
+          class="btn btn-xs btn-ghost text-error px-1.5"
+          aria-label="Effacer le filtre de type"
+          @click="clearMainType"
+        >
+          ✕
+        </button>
+      </div>
 
-      <!-- Sous-type -->
-      <select
-        v-model="selectedSubType"
-        class="select select-bordered"
-        aria-label="Filtrer par sous-type"
-        @change="emitSelectedSubType"
-      >
-        <option value="">Tous les sous-types</option>
-        <option v-for="type in subTypes" :key="type" :value="type">
+      <!-- Sous-type (multi-sélection) -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par sous-type">
+        <span class="eyebrow mr-1">Sous-type</span>
+        <button
+          v-for="type in subTypes"
+          :key="type"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedSubType.includes(type) ? 'btn-primary' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedSubType.includes(type)"
+          @click="toggleSubType(type)"
+        >
           {{ type }}
-        </option>
-      </select>
+        </button>
+        <button
+          v-if="selectedSubType.length > 0"
+          type="button"
+          class="btn btn-xs btn-ghost text-error px-1.5"
+          aria-label="Effacer le filtre de sous-type"
+          @click="clearSubType"
+        >
+          ✕
+        </button>
+      </div>
 
-      <!-- Rareté (ajout) -->
-      <select
-        v-model="selectedRarity"
-        class="select select-bordered"
-        aria-label="Filtrer par rareté"
-        @change="emitSelectedRarity"
-      >
-        <option value="">Toutes les raretés</option>
-        <option v-for="rarity in rarities" :key="rarity" :value="rarity">
+      <!-- Rareté (multi-sélection) -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par rareté">
+        <span class="eyebrow mr-1">Rareté</span>
+        <button
+          v-for="rarity in rarities"
+          :key="rarity"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedRarity.includes(rarity) ? 'btn-primary' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedRarity.includes(rarity)"
+          @click="toggleRarity(rarity)"
+        >
           {{ rarity }}
-        </option>
-      </select>
+        </button>
+        <button
+          v-if="selectedRarity.length > 0"
+          type="button"
+          class="btn btn-xs btn-ghost text-error px-1.5"
+          aria-label="Effacer le filtre de rareté"
+          @click="clearRarity"
+        >
+          ✕
+        </button>
+      </div>
 
-      <!-- Élément (ajout) -->
-      <select
-        v-model="selectedElement"
-        class="select select-bordered"
-        aria-label="Filtrer par élément"
-        @change="emitSelectedElement"
-      >
-        <option value="">Tous les éléments</option>
-        <option v-for="element in elements" :key="element" :value="element">
+      <!-- Élément (multi-sélection) -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrer par élément">
+        <span class="eyebrow mr-1">Élément</span>
+        <button
+          v-for="element in elements"
+          :key="element"
+          type="button"
+          class="btn btn-xs"
+          :class="selectedElement.includes(element) ? 'btn-primary' : 'btn-ghost border border-base-content/20'"
+          :aria-pressed="selectedElement.includes(element)"
+          @click="toggleElement(element)"
+        >
           {{ element }}
-        </option>
-      </select>
+        </button>
+        <button
+          v-if="selectedElement.length > 0"
+          type="button"
+          class="btn btn-xs btn-ghost text-error px-1.5"
+          aria-label="Effacer le filtre d'élément"
+          @click="clearElement"
+        >
+          ✕
+        </button>
+      </div>
 
       <!-- Niveau -->
       <div class="flex items-center gap-2">
@@ -263,14 +319,14 @@ const props = defineProps<{
 
   // État initial des filtres
   searchQuery: string;
-  selectedExtension: string;
+  selectedExtension: string[];
   hideNotOwned: boolean;
   selectedSortField: string;
   isDescending: boolean;
-  selectedMainType: string;
-  selectedSubType: string;
-  selectedRarity: string;
-  selectedElement: string;
+  selectedMainType: string[];
+  selectedSubType: string[];
+  selectedRarity: string[];
+  selectedElement: string[];
   minLevel: number | null;
   maxLevel: number | null;
   minCost: number | null;
@@ -367,14 +423,14 @@ watch(
 // Définition des émissions
 const emit = defineEmits<{
   "update:search-query": [value: string];
-  "update:selected-extension": [value: string];
+  "update:selected-extension": [value: string[]];
   "update:hide-not-owned": [value: boolean];
   "update:selected-sort-field": [value: string];
   "update:is-descending": [value: boolean];
-  "update:selected-main-type": [value: string];
-  "update:selected-sub-type": [value: string];
-  "update:selected-rarity": [value: string];
-  "update:selected-element": [value: string];
+  "update:selected-main-type": [value: string[]];
+  "update:selected-sub-type": [value: string[]];
+  "update:selected-rarity": [value: string[]];
+  "update:selected-element": [value: string[]];
   "update:min-level": [value: number | null];
   "update:max-level": [value: number | null];
   "update:min-cost": [value: number | null];
@@ -384,13 +440,25 @@ const emit = defineEmits<{
   "update:effect-query": [value: string];
 }>();
 
+function toggleOption(list: string[], value: string): string[] {
+  return list.includes(value)
+    ? list.filter((item) => item !== value)
+    : [...list, value];
+}
+
 // Fonctions pour émettre les changements de filtres
 function emitSearchQuery() {
   emit("update:search-query", searchQuery.value);
 }
 
-function emitSelectedExtension() {
+function toggleExtension(value: string) {
+  selectedExtension.value = toggleOption(selectedExtension.value, value);
   emit("update:selected-extension", selectedExtension.value);
+}
+
+function clearExtension() {
+  selectedExtension.value = [];
+  emit("update:selected-extension", []);
 }
 
 function emitHideNotOwned() {
@@ -401,20 +469,44 @@ function emitSelectedSortField() {
   emit("update:selected-sort-field", selectedSortField.value);
 }
 
-function emitSelectedMainType() {
+function toggleMainType(value: string) {
+  selectedMainType.value = toggleOption(selectedMainType.value, value);
   emit("update:selected-main-type", selectedMainType.value);
 }
 
-function emitSelectedSubType() {
+function clearMainType() {
+  selectedMainType.value = [];
+  emit("update:selected-main-type", []);
+}
+
+function toggleSubType(value: string) {
+  selectedSubType.value = toggleOption(selectedSubType.value, value);
   emit("update:selected-sub-type", selectedSubType.value);
 }
 
-function emitSelectedRarity() {
+function clearSubType() {
+  selectedSubType.value = [];
+  emit("update:selected-sub-type", []);
+}
+
+function toggleRarity(value: string) {
+  selectedRarity.value = toggleOption(selectedRarity.value, value);
   emit("update:selected-rarity", selectedRarity.value);
 }
 
-function emitSelectedElement() {
+function clearRarity() {
+  selectedRarity.value = [];
+  emit("update:selected-rarity", []);
+}
+
+function toggleElement(value: string) {
+  selectedElement.value = toggleOption(selectedElement.value, value);
   emit("update:selected-element", selectedElement.value);
+}
+
+function clearElement() {
+  selectedElement.value = [];
+  emit("update:selected-element", []);
 }
 
 function emitMinCost() {
