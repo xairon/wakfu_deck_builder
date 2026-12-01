@@ -57,10 +57,11 @@ describe("CollectionFilters — filtres ajoutés", () => {
     const w = mount(CollectionFilters, {
       props: { ...props, elements: ["Air", "Eau", "Feu"] },
     });
-    const airBtn = w.findAll('button').find((b) => b.text() === "Air");
-    const eauBtn = w.findAll('button').find((b) => b.text() === "Eau");
-    await airBtn?.trigger("click");
-    await eauBtn?.trigger("click");
+    const labels = w.findAll('[aria-label="Filtrer par élément"] label');
+    const airCheckbox = labels.find((l) => l.text().includes("Air"))?.find('input[type="checkbox"]');
+    const eauCheckbox = labels.find((l) => l.text().includes("Eau"))?.find('input[type="checkbox"]');
+    await airCheckbox?.trigger("change");
+    await eauCheckbox?.trigger("change");
     expect(w.emitted("update:selected-element")?.at(-1)).toEqual([["Air", "Eau"]]);
   });
 });
