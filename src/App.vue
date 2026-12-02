@@ -166,6 +166,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed, watch } from "vue";
+import { recordSiteVisit } from "@/services/visitStatsService";
 import { useRoute, useRouter } from "vue-router";
 import ToastContainer from "./components/ui/ToastContainer.vue";
 import PWAInstallPrompt from "./components/ui/PWAInstallPrompt.vue";
@@ -310,6 +311,7 @@ function retryLoading() {
 }
 
 onMounted(async () => {
+  void recordSiteVisit();
   initTheme();
   if (isBackendMissing.value) return;
   await authStore.initialize();
