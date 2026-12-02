@@ -443,7 +443,7 @@
               class="select select-bordered select-sm w-64 bg-base-200"
             >
               <option :value="null" disabled>Choisis un deck…</option>
-              <option v-for="d in decks" :key="'2v2-my-' + d.id" :value="d.id">
+              <option v-for="d in sortedPersonalDecks" :key="'2v2-my-' + d.id" :value="d.id">
                 {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
               </option>
             </select>
