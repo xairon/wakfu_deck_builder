@@ -1,6 +1,6 @@
--- Migration 0019 : salons ouverts énumérables pour découverte en temps réel.
--- (Renommée de 0015 → 0019 : collision de préfixe avec 0015_custom_cards.sql,
--- deux branches de fonctionnalités développées en parallèle sur ce numéro.)
+-- Migration 0021 : salons ouverts énumérables pour découverte en temps réel.
+-- (Renommée 0015 → 0019 → 0021 : collisions de préfixe successives avec des
+-- migrations amont — 0015_custom_cards.sql, puis 0019_realtime_spectator.sql.)
 --
 -- Permet aux joueurs de découvrir la liste des parties hébergées en attente
 -- d'adversaire (status = 'lobby' et seat_b is null).

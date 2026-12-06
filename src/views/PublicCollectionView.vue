@@ -129,7 +129,7 @@
 <script setup lang="ts">
 /**
  * Vue publique en LECTURE SEULE d'une collection partagée (opt-in,
- * cf. supabase/migrations/0020_collection_sharing.sql). Délibérément SANS
+ * cf. supabase/migrations/0022_collection_sharing.sql). Délibérément SANS
  * passer par CollectionGrid/CollectionCardItem : ceux-ci lisent les
  * quantités dans le store de L'UTILISATEUR CONNECTÉ (cardStore) et
  * affichent des contrôles d'édition dès que le visiteur est authentifié —

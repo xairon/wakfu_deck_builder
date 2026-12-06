@@ -1,6 +1,6 @@
 /**
  * Lecture publique d'une collection partagée (opt-in via `collection_public`,
- * cf. supabase/migrations/0020_collection_sharing.sql). Service côté LECTURE
+ * cf. supabase/migrations/0022_collection_sharing.sql). Service côté LECTURE
  * seulement — l'activation/désactivation du partage vit dans profileService.
  */
 import { supabase } from "./supabase";
