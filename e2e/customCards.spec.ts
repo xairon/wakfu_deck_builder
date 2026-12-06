@@ -174,7 +174,7 @@ test.describe("Custom Cards E2E Workflow", () => {
       'input[type="checkbox"]',
     );
     const customCardLabels = page.getByText("Autoriser les Custom Cards");
-    await expect(customCardLabels).toHaveCount(4);
+    await expect(customCardLabels).toHaveCount(2);
 
     // Basculer sur le mode 1v1 En Ligne
     await page.getByText("1v1 En Ligne").click();

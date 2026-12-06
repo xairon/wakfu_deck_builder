@@ -18,11 +18,11 @@ const CUSTOM_EXTENSION_NAME = "Cartes Personnalisées";
 
 const base: FilterCriteria = {
   query: "",
-  extension: "",
-  mainType: "",
-  subType: "",
-  rarity: "",
-  element: "",
+  extension: [],
+  mainType: [],
+  subType: [],
+  rarity: [],
+  element: [],
   minLevel: null,
   maxLevel: null,
   minCost: null,
@@ -71,7 +71,7 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
 
     const results = filterCards(allCards, {
       ...base,
-      extension: CUSTOM_EXTENSION_NAME,
+      extension: [CUSTOM_EXTENSION_NAME],
     });
 
     expect(results).toHaveLength(1);
@@ -84,7 +84,7 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
     const standardCard = createMockAllyCard({ id: "std-001", name: "Allié Standard" });
     const allCards = [standardCard, customCard];
 
-    const results = filterCards(allCards, { ...base, extension: "" });
+    const results = filterCards(allCards, { ...base, extension: [] });
 
     // Les deux cartes sont retournées
     expect(results).toHaveLength(2);
@@ -97,7 +97,7 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
 
     const results = filterCards(allCards, {
       ...base,
-      extension: standardCard.extension.name,
+      extension: [standardCard.extension.name],
     });
 
     expect(results).toHaveLength(1);
@@ -112,7 +112,7 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
 
     const results = filterCards(allCards, {
       ...base,
-      extension: CUSTOM_EXTENSION_NAME,
+      extension: [CUSTOM_EXTENSION_NAME],
       query: "Carte Test",
     });
 
@@ -129,7 +129,7 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
 
     const results = filterCards(allCards, {
       ...base,
-      extension: CUSTOM_EXTENSION_NAME,
+      extension: [CUSTOM_EXTENSION_NAME],
     });
 
     expect(results).toHaveLength(2);
@@ -146,14 +146,14 @@ describe("Custom card → filtre extension 'Cartes Personnalisées'", () => {
     // Premier appel : catalogue standard seul
     const withoutCustom = filterCards([standardCard], {
       ...base,
-      extension: CUSTOM_EXTENSION_NAME,
+      extension: [CUSTOM_EXTENSION_NAME],
     });
     expect(withoutCustom).toHaveLength(0);
 
     // Deuxième appel : même critère mais catalogue augmenté (custom ajoutée)
     const withCustom = filterCards([standardCard, customCard], {
       ...base,
-      extension: CUSTOM_EXTENSION_NAME,
+      extension: [CUSTOM_EXTENSION_NAME],
     });
     // Le cache ne doit PAS renvoyer le résultat vide du premier appel
     expect(withCustom).toHaveLength(1);

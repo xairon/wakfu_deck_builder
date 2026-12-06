@@ -240,11 +240,11 @@ defineEmits<{
 
 // ── Filtres ───────────────────────────────────────────────────────────────────
 const filterQuery = ref("");
-const filterExtension = ref("");
-const filterMainType = ref("");
-const filterSubType = ref("");
-const filterRarity = ref("");
-const filterElement = ref("");
+const filterExtension = ref<string[]>([]);
+const filterMainType = ref<string[]>([]);
+const filterSubType = ref<string[]>([]);
+const filterRarity = ref<string[]>([]);
+const filterElement = ref<string[]>([]);
 const filterMinLevel = ref<number | null>(null);
 const filterMaxLevel = ref<number | null>(null);
 const filterMinCost = ref<number | null>(null);
@@ -260,15 +260,17 @@ const filterSortDesc = ref(false);
 // filtre, activer automatiquement le toggle custom cards et charger les cartes.
 // Quand il la désélectionne, couper le toggle si c'était le seul déclencheur.
 watch(filterExtension, (ext, prev) => {
-  if (ext === CUSTOM_EXTENSION_NAME) {
+  const hasCustom = ext.includes(CUSTOM_EXTENSION_NAME);
+  const hadCustom = prev?.includes(CUSTOM_EXTENSION_NAME) ?? false;
+  if (hasCustom) {
     if (!cardStore.includeCustomCards) {
       cardStore.includeCustomCards = true;
       // Le watch sur includeCustomCards se chargera du loadCustomCards.
-    } else {
+    } else if (!hadCustom) {
       // Toggle déjà actif : recharger quand même pour fraîcheur.
       void cardStore.loadCustomCards(authStore.user?.id);
     }
-  } else if (prev === CUSTOM_EXTENSION_NAME && cardStore.includeCustomCards) {
+  } else if (hadCustom && cardStore.includeCustomCards) {
     // On quitte l'extension custom : désactiver le toggle pour ne pas
     // encombrer le pool par défaut (l'utilisateur peut le réactiver).
     cardStore.includeCustomCards = false;
@@ -366,7 +368,7 @@ const pool = computed(() => {
     mainType: filterMainType.value,
     subType: filterSubType.value,
     rarity: filterRarity.value,
-    element: filterElement.value.toLowerCase(),
+    element: filterElement.value.map((e) => e.toLowerCase()),
     minLevel: filterMinLevel.value,
     maxLevel: filterMaxLevel.value,
     minCost: filterMinCost.value,

@@ -4,6 +4,10 @@ import { useRoute } from "vue-router";
 import { useCommunityStore } from "@/stores/communityStore";
 import { useAuthStore } from "@/stores/authStore";
 import { useToast } from "@/composables/useToast";
+import {
+  fetchSiteVisitStats,
+  type SiteVisitStats,
+} from "@/services/visitStatsService";
 
 const communityStore = useCommunityStore();
 const authStore = useAuthStore();
@@ -24,8 +28,12 @@ const isSending = ref(false);
 
 const generalScrollContainer = ref<HTMLElement | null>(null);
 const privateScrollContainer = ref<HTMLElement | null>(null);
+const visitStats = ref<SiteVisitStats | null>(null);
 
 onMounted(async () => {
+  void fetchSiteVisitStats().then((stats) => {
+    visitStats.value = stats;
+  });
   communityStore.isCommunityViewActive = true;
   if (authStore.isAuthenticated) {
     await communityStore.initialize();
@@ -277,6 +285,27 @@ const currentInterlocutorName = computed(() => {
             {{ communityStore.onlineUsers.length }}
           </span>
         </button>
+
+        <!-- Statistiques de fréquentation (jour / mois / année) -->
+        <div
+          v-if="visitStats"
+          class="hidden md:flex items-center gap-3 text-xs text-base-content/70 bg-base-200/70 border border-base-content/10 rounded-lg px-3 py-1.5"
+          title="Visiteurs uniques"
+          data-testid="visit-stats"
+        >
+          <span class="font-semibold text-base-content/80">👁️ Visites :</span>
+          <span>
+            <strong class="font-mono text-base-content">{{ visitStats.day }}</strong> / jour
+          </span>
+          <span class="opacity-40">·</span>
+          <span>
+            <strong class="font-mono text-base-content">{{ visitStats.month }}</strong> / mois
+          </span>
+          <span class="opacity-40">·</span>
+          <span>
+            <strong class="font-mono text-base-content">{{ visitStats.year }}</strong> / an
+          </span>
+        </div>
 
         <button
           type="button"

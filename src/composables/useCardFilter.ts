@@ -19,21 +19,22 @@ import { cardElement, cardCost } from "@/utils/cardDisplay";
 export interface FilterCriteria {
   /** Recherche par nom ou sous-type */
   query: string;
-  /** Filtre par extension (nom exact) */
-  extension: string;
-  /** Filtre par type principal */
-  mainType: string;
-  /** Filtre par sous-type */
-  subType: string;
-  /** Filtre par rareté */
-  rarity: string;
+  /** Filtre par extension (noms exacts) — tableau vide = pas de filtre */
+  extension: string[];
+  /** Filtre par type principal — tableau vide = pas de filtre */
+  mainType: string[];
+  /** Filtre par sous-type — tableau vide = pas de filtre */
+  subType: string[];
+  /** Filtre par rareté — tableau vide = pas de filtre */
+  rarity: string[];
   /**
-   * Filtre par élément — comparé à l'Élément IMPRIMÉ résolu par `cardElement`
+   * Filtre par élément — tableau vide = pas de filtre.
+   * Comparé à l'Élément IMPRIMÉ résolu par `cardElement`
    * (orbe `card.element` → symbole de Force → Niveau). Insensible à la casse :
    * les données sont capitalisées ("Feu", "Eau"…) mais les appelants passent
    * parfois la valeur en minuscules.
    */
-  element: string;
+  element: string[];
   /** Niveau minimum (stats.niveau.value) */
   minLevel: number | null;
   /** Niveau maximum (stats.niveau.value) */
@@ -87,6 +88,8 @@ function cardEffectTexts(card: Card): string[] {
  * se sérialise en `{}` via la clé JSON par défaut : on l'aplatit en liste
  * triée pour que « masquer les non possédées » ne renvoie pas de résultat
  * périmé quand la collection change.
+ * Les tableaux (extension, mainType, subType, rarity, element) sont triés pour
+ * que l'ordre de sélection ne génère pas de clés distinctes pour le même filtre.
  */
 function filterKey(cards: Card[], c: FilterCriteria): string {
   return JSON.stringify({
@@ -96,11 +99,11 @@ function filterKey(cards: Card[], c: FilterCriteria): string {
     f: cards[0]?.id ?? "",
     l: cards[cards.length - 1]?.id ?? "",
     q: c.query,
-    x: c.extension,
-    mt: c.mainType,
-    st: c.subType,
-    r: c.rarity,
-    el: c.element,
+    x: [...c.extension].sort(),
+    mt: [...c.mainType].sort(),
+    st: [...c.subType].sort(),
+    r: [...c.rarity].sort(),
+    el: [...c.element].sort(),
     nlv: c.minLevel,
     xlv: c.maxLevel,
     nc: c.minCost,
@@ -152,35 +155,39 @@ export const filterCards = useMemoize(
       );
     }
 
-    // Extension
-    if (extension) {
-      filtered = filtered.filter((card) => card.extension.name === extension);
+    // Extension — multi-sélection : tableau vide = pas de filtre
+    if (extension.length > 0) {
+      filtered = filtered.filter((card) =>
+        extension.includes(card.extension.name),
+      );
     }
 
-    // Type principal
-    if (mainType) {
-      filtered = filtered.filter((card) => card.mainType === mainType);
+    // Type principal — multi-sélection
+    if (mainType.length > 0) {
+      filtered = filtered.filter((card) => mainType.includes(card.mainType));
     }
 
-    // Sous-type
-    if (subType) {
-      filtered = filtered.filter((card) => card.subTypes.includes(subType));
+    // Sous-type — multi-sélection
+    if (subType.length > 0) {
+      filtered = filtered.filter((card) =>
+        card.subTypes.some((st) => subType.includes(st)),
+      );
     }
 
-    // Rareté
-    if (rarity) {
-      filtered = filtered.filter((card) => card.rarity === rarity);
+    // Rareté — multi-sélection
+    if (rarity.length > 0) {
+      filtered = filtered.filter((card) => rarity.includes(card.rarity));
     }
 
-    // Élément — une carte n'en a QU'UN : celui imprimé, résolu par `cardElement`
+    // Élément — multi-sélection. Une carte n'en a QU'UN : celui imprimé, résolu par `cardElement`
     // (orbe → Force → Niveau). Matcher en plus le Niveau versait toute carte
     // colorée dans « Neutre » (le Niveau des Actions/Équipements l'est presque
     // toujours) sans jamais rien ajouter à sa vraie couleur.
     // `cardElement` renvoie déjà en minuscules ; les appelants passent parfois
     // la valeur capitalisée ("Feu") venue des données.
-    if (element) {
-      const el = element.toLowerCase();
-      filtered = filtered.filter((card) => cardElement(card) === el);
+    if (element.length > 0) {
+      const els = element.map((e) => e.toLowerCase());
+      filtered = filtered.filter((card) => els.includes(cardElement(card)));
     }
 
     // Niveau minimum

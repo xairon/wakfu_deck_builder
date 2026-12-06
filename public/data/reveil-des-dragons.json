@@ -14,11 +14,11 @@
     "stats": {
       "niveau": {
         "value": 20,
-        "element": "Neutre"
+        "element": "Terre"
       },
       "force": {
         "value": 18,
-        "element": "Neutre"
+        "element": "Terre"
       }
     },
     "effects": [

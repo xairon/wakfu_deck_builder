@@ -313,7 +313,7 @@
               class="select select-bordered select-sm w-64 bg-base-100"
             >
               <option :value="null" disabled>Choisis un deck…</option>
-              <option v-for="d in decks" :key="d.id" :value="d.id">
+              <option v-for="d in sortedPersonalDecks" :key="d.id" :value="d.id">
                 {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
               </option>
             </select>
@@ -443,7 +443,7 @@
               class="select select-bordered select-sm w-64 bg-base-200"
             >
               <option :value="null" disabled>Choisis un deck…</option>
-              <option v-for="d in decks" :key="'2v2-my-' + d.id" :value="d.id">
+              <option v-for="d in sortedPersonalDecks" :key="'2v2-my-' + d.id" :value="d.id">
                 {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
               </option>
             </select>
@@ -2581,14 +2581,36 @@ const onlineDeckValid = computed(
 function deckIsValid(d: Deck): boolean {
   return validateDeck(d).errors.length === 0;
 }
-// Pré-sélectionne le premier deck VALIDE (sinon le premier, pour faire apparaître
-// le motif « incomplet ») dès que les decks sont chargés → « Créer la partie »
+const LAST_ONLINE_DECK_KEY = "wakfu-last-online-deck-id";
+
+const sortedPersonalDecks = computed(() => {
+  const lastId = localStorage.getItem(LAST_ONLINE_DECK_KEY);
+  return decks.value.slice().sort((a, b) => {
+    if (lastId) {
+      if (a.id === lastId && b.id !== lastId) return -1;
+      if (b.id === lastId && a.id !== lastId) return 1;
+    }
+    return a.name.localeCompare(b.name, "fr");
+  });
+});
+
+watch(onlineDeckId, (id) => {
+  if (id) localStorage.setItem(LAST_ONLINE_DECK_KEY, id);
+});
+
+// Pré-sélectionne le dernier deck choisi (sinon le premier deck VALIDE,
+// sinon le premier) dès que les decks sont chargés → « Créer la partie »
 // est cliquable d'emblée au lieu de rester grisé sur « Choisis… ».
 watch(
   decks,
   (list) => {
     if (onlineDeckId.value && list.some((d) => d.id === onlineDeckId.value))
       return;
+    const lastId = localStorage.getItem(LAST_ONLINE_DECK_KEY);
+    if (lastId && list.some((d) => d.id === lastId)) {
+      onlineDeckId.value = lastId;
+      return;
+    }
     onlineDeckId.value =
       list.find((d) => deckIsValid(d))?.id ?? list[0]?.id ?? null;
   },
@@ -2843,7 +2865,7 @@ function resolveCard(cardId: string | null): Card | null {
 }
 
 const currentMulliganSeat = computed<Seat>(() => {
-  if (store.online) return store.mySeat;
+  if (store.online) return store.isSpectator ? (store.perspective as Seat) : store.mySeat;
   return (store.mulliganSeat ?? store.perspective) as Seat;
 });
 
@@ -2879,7 +2901,7 @@ const mulliganItems = computed<HandItem[]>(() =>
 
 // ── Mulligan en ligne : décision indépendante par siège (pas de passation) ─────
 const myMulliganDone = computed(
-  () => store.online && (store.mulliganDone?.[store.mySeat] ?? false),
+  () => store.online && !store.isSpectator && (store.mulliganDone?.[store.mySeat] ?? false),
 );
 const oppMulliganDone = computed(() => {
   if (!store.online) return false;

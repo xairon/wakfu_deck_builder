@@ -4,7 +4,7 @@
  * pas « tainted » et toDataURL/toBlob fonctionnent.
  */
 import type { Deck } from "@/types/cards";
-import { getIllustrationPath } from "@/utils/imagePaths";
+import { getIllustrationPath, getThumbPath } from "@/utils/imagePaths";
 import { cardElement, cardCost } from "@/utils/cardDisplay";
 import { elementColors } from "@/config/elementColors";
 
@@ -74,34 +74,31 @@ export async function exportDeckImage(deck: Deck): Promise<void> {
   ctx.fillRect(0, 0, W, 10);
 
   const M = 60;
-  // Cartouche
-  ctx.fillStyle = MUTED;
-  ctx.font = "700 22px 'Space Mono', monospace";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("GRIMOIRE — L'ALMANACH DES DOUZE", M, 70);
-
-  // Titre du deck
-  ctx.fillStyle = INK;
-  ctx.font = "600 56px Fraunces, Georgia, serif";
-  const name = deck.name.length > 30 ? deck.name.slice(0, 29) + "…" : deck.name;
-  ctx.fillText(name, M, 130);
-
-  // Sous-titre : héros · havre-sac · cartes
-  ctx.fillStyle = MUTED;
-  ctx.font = "20px 'Space Mono', monospace";
-  const sub = [deck.hero?.name, deck.havreSac?.name, `${totalMain}/48 CARTES`]
-    .filter(Boolean)
-    .join("  ·  ")
-    .toUpperCase();
-  ctx.fillText(sub, M, 165);
-
-  // Bandeau illustration du héros
-  const bx = M;
-  const by = 195;
   const bw = W - 2 * M;
-  const bh = 360;
+
+  // Calcul préalable de la taille des cartes pour dimensionner le héros à 1.3×
+  const sorted = [...main].sort((a, b) => {
+    const pa = cardCost(a.card) - cardCost(b.card);
+    return pa !== 0 ? pa : a.card.name.localeCompare(b.card.name, "fr");
+  });
+
+  const count = sorted.length;
+  const cols = count <= 18 ? 6 : count <= 28 ? 7 : 8;
+  const rows = Math.max(1, Math.ceil(count / cols));
+  const gap = 10;
+
+  let cardW = (bw - gap * (cols - 1)) / cols;
+  let cardH = cardW * (10 / 7);
+
+  // Héros = 1,3× la taille d'une carte du deck (plafonné pour garder de la place)
+  const heroH = Math.min(280, Math.round(cardH * 1.3));
+  const heroW = Math.round(heroH * (7 / 10));
+  const bx = M;
+  const by = 40;
+
+  // Bandeau illustration du héros (à gauche en haut)
   ctx.fillStyle = "#E5E2DA";
-  ctx.fillRect(bx, by, bw, bh);
+  ctx.fillRect(bx, by, heroW, heroH);
   if (deck.hero) {
     const heroImg =
       (await loadImage(getIllustrationPath(deck.hero.id))) ||
@@ -109,71 +106,149 @@ export async function exportDeckImage(deck: Deck): Promise<void> {
     if (heroImg) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(bx, by, bw, bh);
+      ctx.rect(bx, by, heroW, heroH);
       ctx.clip();
-      drawCover(ctx, heroImg, bx, by, bw, bh);
+      drawCover(ctx, heroImg, bx, by, heroW, heroH);
       ctx.restore();
     }
   }
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
-  ctx.strokeRect(bx, by, bw, bh);
+  ctx.strokeRect(bx, by, heroW, heroH);
 
-  // Répartition élémentaire (filet segmenté)
+  // En-tête à droite du héros
+  const hx = bx + heroW + 28;
+  const hw = bw - heroW - 28;
+
+  // Cartouche
+  ctx.fillStyle = MUTED;
+  ctx.font = "700 20px 'Space Mono', monospace";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("GRIMOIRE — L'ALMANACH DES DOUZE", hx, by + 26);
+
+  // Titre du deck
+  ctx.fillStyle = INK;
+  ctx.font = "600 48px Fraunces, Georgia, serif";
+  let name = deck.name;
+  while (ctx.measureText(name).width > hw && name.length > 4)
+    name = name.slice(0, -2) + "…";
+  ctx.fillText(name, hx, by + 84);
+
+  // Sous-titre : héros · havre-sac · cartes
+  ctx.fillStyle = MUTED;
+  ctx.font = "18px 'Space Mono', monospace";
+  const sub = [deck.hero?.name, deck.havreSac?.name, `${totalMain}/48 CARTES`]
+    .filter(Boolean)
+    .join("  ·  ")
+    .toUpperCase();
+  ctx.fillText(sub, hx, by + 118);
+
+  // Répartition élémentaire (filet segmenté) sous le sous-titre
   const dist: Record<string, number> = {};
   for (const dc of main) {
     const el = cardElement(dc.card);
     dist[el] = (dist[el] || 0) + dc.quantity;
   }
   const distEntries = Object.entries(dist).sort((a, b) => b[1] - a[1]);
-  const barY = by + bh + 40;
-  let cx = bx;
-  const barW = bw;
+  const barY = by + 148;
+  let cx = hx;
+  const barW = hw;
   ctx.fillStyle = "#E2DDD2";
-  ctx.fillRect(bx, barY, barW, 8);
-  for (const [el, count] of distEntries) {
-    const segW = (count / Math.max(1, totalMain)) * barW;
+  ctx.fillRect(hx, barY, barW, 8);
+  for (const [el, countEl] of distEntries) {
+    const segW = (countEl / Math.max(1, totalMain)) * barW;
     ctx.fillStyle = elementColors[el] || elementColors.neutre;
     ctx.fillRect(cx, barY, segW, 8);
     cx += segW;
   }
   // Légende
-  ctx.font = "18px 'Space Mono', monospace";
-  let lx = bx;
-  for (const [el, count] of distEntries) {
-    const label = `${el.charAt(0).toUpperCase() + el.slice(1)} ${count}`;
+  ctx.font = "16px 'Space Mono', monospace";
+  let lx = hx;
+  let ly = barY + 24;
+  for (const [el, countEl] of distEntries) {
+    const label = `${el.charAt(0).toUpperCase() + el.slice(1)} ${countEl}`;
+    const itemW = ctx.measureText(label).width + 44;
+    if (lx + itemW > hx + hw) {
+      lx = hx;
+      ly += 24;
+    }
     ctx.fillStyle = elementColors[el] || elementColors.neutre;
-    ctx.fillRect(lx, barY + 26, 14, 14);
+    ctx.fillRect(lx, ly, 12, 12);
     ctx.fillStyle = INK;
-    ctx.fillText(label, lx + 22, barY + 38);
-    lx += ctx.measureText(label).width + 60;
+    ctx.fillText(label, lx + 18, ly + 11);
+    lx += itemW;
   }
 
-  // Decklist (2 colonnes, triée par PA puis nom)
-  const sorted = [...main].sort((a, b) => {
-    const pa = cardCost(a.card) - cardCost(b.card);
-    return pa !== 0 ? pa : a.card.name.localeCompare(b.card.name, "fr");
-  });
-  const listTop = barY + 90;
-  const colW = (bw - 40) / 2;
-  const lineH = 34;
-  const maxLines = Math.floor((H - listTop - 80) / lineH);
-  ctx.font = "22px Fraunces, Georgia, serif";
-  sorted.slice(0, maxLines * 2).forEach((dc, i) => {
-    const col = Math.floor(i / maxLines);
-    const row = i % maxLines;
-    const x = bx + col * (colW + 40);
-    const y = listTop + row * lineH;
+  // Grille d'images des cartes avec badge de quantité (triée par PA puis nom)
+  const listTop = Math.max(by + heroH + 28, ly + 36);
+  const availH = H - listTop - 56;
+  const totalGridH = rows * cardH + (rows - 1) * gap;
+  if (totalGridH > availH) {
+    const scale = availH / totalGridH;
+    cardW *= scale;
+    cardH *= scale;
+  }
+
+  // Centrer horizontalement si la grille a été réduite
+  const gridW = cols * cardW + (cols - 1) * gap;
+  const startX = bx + (bw - gridW) / 2;
+
+  // Charger toutes les images de cartes en parallèle
+  const cardImgs = await Promise.all(
+    sorted.map(async (dc) => {
+      if (dc.card.imageUrl) {
+        return loadImage(dc.card.imageUrl);
+      }
+      const full = `/images/cards/${dc.card.id}.webp`;
+      return (await loadImage(getThumbPath(full))) || (await loadImage(full));
+    }),
+  );
+
+  sorted.forEach((dc, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = startX + col * (cardW + gap);
+    const y = listTop + row * (cardH + gap);
+
+    const img = cardImgs[i];
+    if (img) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, cardW, cardH);
+      ctx.clip();
+      drawCover(ctx, img, x, y, cardW, cardH);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#E5E2DA";
+      ctx.fillRect(x, y, cardW, cardH);
+    }
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, cardW, cardH);
+
+    // Badge quantité en haut à gauche
+    const badgeSize = Math.max(22, Math.round(cardW * 0.24));
     ctx.fillStyle = EMBER;
-    ctx.font = "700 20px 'Space Mono', monospace";
-    ctx.fillText(`${dc.quantity}×`, x, y);
-    ctx.fillStyle = INK;
-    ctx.font = "22px Fraunces, Georgia, serif";
-    let cn = dc.card.name;
-    while (ctx.measureText(cn).width > colW - 50 && cn.length > 4)
-      cn = cn.slice(0, -2) + "…";
-    ctx.fillText(cn, x + 44, y);
+    ctx.fillRect(x + 3, y + 3, badgeSize, badgeSize);
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x + 3, y + 3, badgeSize, badgeSize);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(badgeSize * 0.62)}px 'Space Mono', monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      String(dc.quantity),
+      x + 3 + badgeSize / 2,
+      y + 3 + badgeSize / 2 + 1,
+    );
   });
+
+  // Réinitialiser l'alignement texte pour le pied de page
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
 
   // Pied
   ctx.fillStyle = INK;

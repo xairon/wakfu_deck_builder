@@ -8,11 +8,11 @@ import {
 
 const base: FilterCriteria = {
   query: "",
-  extension: "",
-  mainType: "",
-  subType: "",
-  rarity: "",
-  element: "",
+  extension: [],
+  mainType: [],
+  subType: [],
+  rarity: [],
+  element: [],
   minLevel: null,
   maxLevel: null,
   minCost: null,
@@ -179,7 +179,7 @@ describe("useCardFilter — filterCards", () => {
       },
     });
     expect(
-      filterCards([feu, eau], { ...base, element: "feu" }).map((c) => c.id),
+      filterCards([feu, eau], { ...base, element: ["feu"] }).map((c) => c.id),
     ).toEqual(["feu"]);
   });
 
@@ -196,7 +196,7 @@ describe("useCardFilter — filterCards", () => {
       stats: { niveau: { value: 2, element: "Neutre" } },
     });
     expect(
-      filterCards([terre, neutre], { ...base, element: "terre" }).map(
+      filterCards([terre, neutre], { ...base, element: ["terre"] }).map(
         (c) => c.id,
       ),
     ).toEqual(["orbe-terre"]);
@@ -215,7 +215,7 @@ describe("useCardFilter — filterCards", () => {
       stats: { niveau: { value: 2, element: "Neutre" } },
     });
     expect(
-      filterCards([terre, neutre], { ...base, element: "neutre" }).map(
+      filterCards([terre, neutre], { ...base, element: ["neutre"] }).map(
         (c) => c.id,
       ),
     ).toEqual(["vrai-neutre"]);
@@ -230,9 +230,9 @@ describe("useCardFilter — filterCards", () => {
       },
     });
     expect(
-      filterCards([feu], { ...base, element: "feu" }).map((c) => c.id),
+      filterCards([feu], { ...base, element: ["feu"] }).map((c) => c.id),
     ).toEqual(["force-feu"]);
-    expect(filterCards([feu], { ...base, element: "neutre" })).toEqual([]);
+    expect(filterCards([feu], { ...base, element: ["neutre"] })).toEqual([]);
   });
 });
 

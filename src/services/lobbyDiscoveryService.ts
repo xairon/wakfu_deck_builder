@@ -119,7 +119,7 @@ export async function fetchHostedLobbiesFromDb(): Promise<HostedLobbyInfo[]> {
     const { data, error } = await c
       .from("games")
       .select("id, code, status, seat_a, seat_b, created_at")
-      .in("status", ["lobby", "active"])
+      .in("status", ["lobby", "active", "started"])
       .gt("created_at", twoHoursAgo)
       .order("created_at", { ascending: false })
       .limit(20);
