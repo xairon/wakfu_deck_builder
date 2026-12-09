@@ -160,7 +160,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ["vue", "vue-router", "pinia"],
-          ui: ["@headlessui/vue", "daisyui"],
         },
         assetFileNames: (assetInfo) => {
           if (assetInfo.name?.endsWith(".png")) {
