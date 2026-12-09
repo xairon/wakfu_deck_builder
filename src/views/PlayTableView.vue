@@ -2598,6 +2598,33 @@ watch(onlineDeckId, (id) => {
   if (id) localStorage.setItem(LAST_ONLINE_DECK_KEY, id);
 });
 
+// Précharge les miniatures des cartes du deck sélectionné pour un affichage instantané en partie
+function preloadDeckImages(deck: Deck | null): void {
+  if (!deck || typeof Image === "undefined") return;
+  const urls = new Set<string>();
+  if (deck.hero) {
+    urls.add(`/images/cards/thumbs/${deck.hero.id}_recto.webp`);
+  }
+  if (deck.havreSac) {
+    urls.add(`/images/cards/thumbs/${deck.havreSac.id}.webp`);
+  }
+  for (const dc of deck.cards) {
+    urls.add(dc.card.imageUrl || `/images/cards/thumbs/${dc.card.id}.webp`);
+  }
+  for (const url of urls) {
+    const img = new Image();
+    img.src = url;
+  }
+}
+
+watch(
+  onlineDeck,
+  (d) => {
+    preloadDeckImages(d);
+  },
+  { immediate: true },
+);
+
 // Pré-sélectionne le dernier deck choisi (sinon le premier deck VALIDE,
 // sinon le premier) dès que les decks sont chargés → « Créer la partie »
 // est cliquable d'emblée au lieu de rester grisé sur « Choisis… ».
