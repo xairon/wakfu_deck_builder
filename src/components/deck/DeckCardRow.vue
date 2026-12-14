@@ -5,6 +5,7 @@
     :style="{ '--spine': spineColor }"
     @mouseenter="preview.show(dc.card)"
     @mouseleave="preview.hide()"
+    @contextmenu.prevent="$emit('remove', dc.card.id)"
   >
     <span
       class="shrink-0 text-right font-mono font-bold tabular text-base-content/70"

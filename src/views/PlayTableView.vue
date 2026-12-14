@@ -2625,6 +2625,23 @@ watch(
   { immediate: true },
 );
 
+// Notification discrète quand c'est à nouveau notre tour en partie en ligne
+watch(
+  () => store.turn.active,
+  (activeSeat, prevSeat) => {
+    if (
+      store.online &&
+      !store.isSpectator &&
+      store.matchPhase === "playing" &&
+      prevSeat &&
+      activeSeat !== prevSeat &&
+      activeSeat === store.mySeat
+    ) {
+      toast.info("C'est à ton tour de jouer !");
+    }
+  },
+);
+
 // Pré-sélectionne le dernier deck choisi (sinon le premier deck VALIDE,
 // sinon le premier) dès que les decks sont chargés → « Créer la partie »
 // est cliquable d'emblée au lieu de rester grisé sur « Choisis… ».

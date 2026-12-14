@@ -64,6 +64,18 @@
           Inclure les Custom Cards
         </span>
       </label>
+
+      <button
+        v-if="heroElementName"
+        type="button"
+        class="btn btn-xs"
+        :class="isHeroFilterActive ? 'btn-primary' : 'btn-outline border-base-content/20'"
+        title="Filtrer les cartes jouables avec l'élément du Héros + Neutre"
+        data-testid="filter-hero-elements"
+        @click="toggleHeroElementsFilter"
+      >
+        🛡️ Jouables ({{ heroElementName }} + Neutre)
+      </button>
     </div>
     <span class="font-mono text-xs tabular text-base-content/55"
       >{{ pool.length }} carte{{ pool.length > 1 ? "s" : "" }}</span
@@ -104,7 +116,12 @@
       class="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 min-[1800px]:grid-cols-8 min-[2200px]:grid-cols-9"
     >
       <!-- Tuile de vivier : clic → zoom ; bouton + → ajout express -->
-      <div v-for="card in visiblePool" :key="card.id" class="group relative">
+      <div
+        v-for="card in visiblePool"
+        :key="card.id"
+        class="group relative"
+        @contextmenu.prevent="canAddCard(card) && $emit('add', card)"
+      >
         <!-- Corps de la tuile : ouvre le zoom -->
         <button
           class="relative block w-full text-left"
@@ -255,6 +272,39 @@ const filterEffectQuery = ref("");
 const filterHideNotOwned = ref(false);
 const filterSortField = ref("number");
 const filterSortDesc = ref(false);
+
+const heroElementName = computed(() => {
+  const hero = deckStore.currentDeck?.hero;
+  if (!hero) return null;
+  const el =
+    hero.element ||
+    hero.stats?.force?.element ||
+    hero.stats?.niveau?.element ||
+    null;
+  if (!el) return null;
+  const s = el.toString();
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+});
+
+const isHeroFilterActive = computed(() => {
+  if (!heroElementName.value) return false;
+  const target = [heroElementName.value, "Neutre"];
+  return (
+    filterElement.value.length === target.length &&
+    target.every((t) =>
+      filterElement.value.some((f) => f.toLowerCase() === t.toLowerCase()),
+    )
+  );
+});
+
+function toggleHeroElementsFilter() {
+  if (!heroElementName.value) return;
+  if (isHeroFilterActive.value) {
+    filterElement.value = [];
+  } else {
+    filterElement.value = [heroElementName.value, "Neutre"];
+  }
+}
 
 // Quand l'utilisateur sélectionne l'extension "Cartes Personnalisées" via le
 // filtre, activer automatiquement le toggle custom cards et charger les cartes.

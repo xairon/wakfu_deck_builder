@@ -276,6 +276,31 @@
       </span>
     </div>
   </div>
+  <!-- Courbe de PA en direct -->
+  <div v-if="cardCount > 0" class="px-4 pb-3">
+    <div class="flex items-end gap-1.5 h-10">
+      <div
+        v-for="bucket in paCurve"
+        :key="bucket.label"
+        class="flex-1 flex flex-col items-center gap-0.5"
+        :title="`${bucket.label} PA : ${bucket.count} carte(s)`"
+      >
+        <span class="font-mono text-[9px] text-base-content/60 tabular leading-none">
+          {{ bucket.count || "" }}
+        </span>
+        <div class="w-full bg-base-content/10 rounded-t-sm h-5 flex items-end overflow-hidden">
+          <div
+            class="w-full bg-primary/80 transition-all"
+            :style="{ height: (bucket.count / maxPaBucket) * 100 + '%' }"
+          ></div>
+        </div>
+        <span class="font-mono text-[9px] text-base-content/50 leading-none">
+          {{ bucket.label }}
+        </span>
+      </div>
+    </div>
+  </div>
+
   <div v-if="cardCount > 0" class="h-px w-full bg-base-content/15"></div>
 
   <!-- Liste des cartes : grand-livre ou grille de tuiles -->
@@ -500,6 +525,29 @@ import DeckCardRow from "@/components/deck/DeckCardRow.vue";
 import DeckCardTile from "@/components/deck/DeckCardTile.vue";
 import ReserveRow from "@/components/deck/ReserveRow.vue";
 import { cardCost } from "@/utils/cardDisplay";
+
+const paCurve = computed(() => {
+  const buckets = [
+    { label: "0", count: 0 },
+    { label: "1", count: 0 },
+    { label: "2", count: 0 },
+    { label: "3", count: 0 },
+    { label: "4", count: 0 },
+    { label: "5", count: 0 },
+    { label: "6+", count: 0 },
+  ];
+  for (const dc of deckStore.currentDeck?.cards ?? []) {
+    if (dc.isReserve) continue;
+    const c = cardCost(dc.card);
+    const idx = c <= 0 ? 0 : c >= 6 ? 6 : c;
+    buckets[idx].count += dc.quantity;
+  }
+  return buckets;
+});
+
+const maxPaBucket = computed(() =>
+  Math.max(1, ...paCurve.value.map((b) => b.count)),
+);
 import type { Card, Deck } from "@/types/cards";
 
 const deckStore = useDeckStore();

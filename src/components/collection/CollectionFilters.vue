@@ -22,6 +22,16 @@
         <span class="eyebrow">Masquer les non possédées</span>
       </label>
       <button
+        v-if="hasAnyFilter"
+        type="button"
+        class="btn btn-sm btn-ghost text-error gap-1"
+        title="Réinitialiser tous les filtres"
+        data-testid="reset-all-filters"
+        @click="resetAllFilters"
+      >
+        ✕ Réinitialiser
+      </button>
+      <button
         type="button"
         class="btn btn-sm btn-outline sm:hidden gap-1.5"
         :aria-expanded="mobileFiltersOpen"
@@ -467,6 +477,44 @@ const activeFilterCount = computed(() => {
   if (effectQuery.value.trim()) count++;
   return count;
 });
+
+const hasAnyFilter = computed(
+  () =>
+    activeFilterCount.value > 0 ||
+    searchQuery.value.trim().length > 0 ||
+    hideNotOwned.value,
+);
+
+function resetAllFilters() {
+  searchQuery.value = "";
+  selectedExtension.value = [];
+  hideNotOwned.value = false;
+  selectedMainType.value = [];
+  selectedSubType.value = [];
+  selectedRarity.value = [];
+  selectedElement.value = [];
+  minLevel.value = null;
+  maxLevel.value = null;
+  minCost.value = null;
+  maxCost.value = null;
+  minForce.value = null;
+  maxForce.value = null;
+  effectQuery.value = "";
+  emit("update:search-query", "");
+  emit("update:selected-extension", []);
+  emit("update:hide-not-owned", false);
+  emit("update:selected-main-type", []);
+  emit("update:selected-sub-type", []);
+  emit("update:selected-rarity", []);
+  emit("update:selected-element", []);
+  emit("update:min-level", null);
+  emit("update:max-level", null);
+  emit("update:min-cost", null);
+  emit("update:max-cost", null);
+  emit("update:min-force", null);
+  emit("update:max-force", null);
+  emit("update:effect-query", "");
+}
 
 // État local des filtres (synchronisé avec les props)
 const searchQuery = ref(props.searchQuery);
