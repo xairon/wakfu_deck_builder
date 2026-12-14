@@ -552,7 +552,6 @@ import { elementColors } from "@/config/elementColors";
 import type { Deck } from "@/types/cards";
 import { validateDeck } from "@/validators/deck";
 import { generateShareUrlAsync } from "@/utils/deckSharing";
-import { publishDeck, unpublishDeck } from "@/services/publicDeckService";
 
 const deckStore = useDeckStore();
 const cardStore = useCardStore();
@@ -577,41 +576,6 @@ const importSummary = ref<{
 const exportedDeckText = ref("");
 const currentExportDeckId = ref("");
 const importingDecks = ref(new Set<string>());
-const togglingPublicDecks = ref<Set<string>>(new Set());
-
-async function toggleDeckPublic(deck: Deck) {
-  if (togglingPublicDecks.value.has(deck.id)) return;
-  togglingPublicDecks.value.add(deck.id);
-
-  const newStatus = !deck.isPublic;
-  try {
-    if (newStatus) {
-      const ok = await publishDeck(deck, deck.publication || {
-        tagline: deck.description || "",
-      });
-      if (ok) {
-        deck.isPublic = true;
-        deckStore.saveDecks();
-        toast.success(`« ${deck.name} » est maintenant public (visible dans la communauté).`);
-      } else {
-        toast.error("Impossible de publier le deck. Vérifiez votre connexion.");
-      }
-    } else {
-      const ok = await unpublishDeck(deck.id);
-      if (ok) {
-        deck.isPublic = false;
-        deckStore.saveDecks();
-        toast.success(`« ${deck.name} » est maintenant privé (retiré de la communauté).`);
-      } else {
-        toast.error("Impossible de retirer le deck de la communauté.");
-      }
-    }
-  } catch {
-    toast.error("Erreur lors de la mise à jour du statut public/privé.");
-  } finally {
-    togglingPublicDecks.value.delete(deck.id);
-  }
-}
 
 const decks = computed(() => deckStore.decks);
 const validCount = computed(() => decks.value.filter(isDeckValid).length);
