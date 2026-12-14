@@ -923,6 +923,27 @@
       </div>
     </Transition>
 
+    <!-- ════ Animation Lancer de Dé / Pierre-Feuille-Ciseaux ════ -->
+    <Transition name="slidedown">
+      <div
+        v-if="rollAnimation"
+        class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-3 rounded-xl border-2 border-primary bg-base-100/95 px-5 py-3 shadow-2xl backdrop-blur-md"
+        role="status"
+        aria-live="polite"
+        data-testid="roll-animation-banner"
+      >
+        <span class="text-3xl animate-bounce">{{ rollAnimation.icon }}</span>
+        <div class="flex flex-col">
+          <span class="text-xs font-bold uppercase tracking-wider text-primary">
+            {{ rollAnimation.actor }}
+          </span>
+          <span class="text-sm font-semibold text-base-content">
+            {{ rollAnimation.result }}
+          </span>
+        </div>
+      </div>
+    </Transition>
+
     <!-- ════ Mini-jeu Chi-Fu-Mi (Kanigrou : prévention pré-dégâts) ════ -->
     <Transition name="slidedown">
       <div
@@ -2197,6 +2218,46 @@ import { useAccessibility } from "@/composables/useAccessibility";
 import { useToast } from "@/composables/useToast";
 
 const store = useGameStore();
+
+const rollAnimation = ref<{
+  icon: string;
+  actor: string;
+  result: string;
+} | null>(null);
+let rollAnimTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(
+  () => store.events.length,
+  (len, prev) => {
+    if (!len || len <= (prev ?? 0)) return;
+    const ev = store.events[len - 1] as {
+      type?: string;
+      seat?: "A" | "B" | "A1" | "A2" | "B1" | "B2";
+      text?: string;
+    };
+    if (ev?.type !== "say" || typeof ev.text !== "string") return;
+    const isDie = ev.text.includes("🎲");
+    const isRps =
+      ev.text.includes("✊") ||
+      ev.text.includes("✋") ||
+      ev.text.includes("✌") ||
+      /Pierre|Feuille|Ciseaux/i.test(ev.text);
+    if (!isDie && !isRps) return;
+
+    const actor = ev.seat
+      ? ((store.state.seats[ev.seat] as { playerName?: string } | undefined)?.playerName ?? ev.seat)
+      : "Un joueur";
+    rollAnimation.value = {
+      icon: isDie ? "🎲" : "✊✋✌",
+      actor,
+      result: ev.text,
+    };
+    if (rollAnimTimer) clearTimeout(rollAnimTimer);
+    rollAnimTimer = setTimeout(() => {
+      rollAnimation.value = null;
+    }, 2800);
+  },
+);
 const cardStore = useCardStore();
 const dnd = useBoardDnd();
 const { announce } = useAccessibility();

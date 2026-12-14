@@ -3154,7 +3154,9 @@ export const useGameStore = defineStore("game", () => {
       return;
     }
     const v = 1 + Math.floor(Math.random() * Math.max(2, Math.floor(sides)));
-    dispatch(say(perspective.value, formatRoll(sides, v)));
+    const actor =
+      (state.value.seats[perspective.value] as { playerName?: string } | undefined)?.playerName ?? perspective.value;
+    dispatch(say(perspective.value, `${actor} : ${formatRoll(sides, v)}`));
   }
 
   /**
