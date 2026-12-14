@@ -717,7 +717,9 @@ function filterDecks() {
     filtered = filtered.filter((d) => isDeckValid(d));
   else if (filterStatus.value === "invalid")
     filtered = filtered.filter((d) => !isDeckValid(d));
-  filteredDecks.value = filtered;
+  filteredDecks.value = [...filtered].sort((a, b) =>
+    a.name.localeCompare(b.name, "fr"),
+  );
 }
 
 function resetFilters() {

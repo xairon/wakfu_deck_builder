@@ -678,7 +678,7 @@
                 <select v-model="team1Deck1Id" class="select select-bordered select-sm w-full bg-base-200" data-testid="2v2-deck-a1">
                   <option :value="null" disabled>Choisis un deck…</option>
                   <optgroup v-if="decks.length" label="Mes decks">
-                    <option v-for="d in decks" :key="'2v2-a1-' + d.id" :value="d.id">
+                    <option v-for="d in sortedPersonalDecks" :key="'2v2-a1-' + d.id" :value="d.id">
                       {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                     </option>
                   </optgroup>
@@ -695,7 +695,7 @@
                 <select v-model="team1Deck2Id" class="select select-bordered select-sm w-full bg-base-200" data-testid="2v2-deck-a2">
                   <option :value="null" disabled>Choisis un deck…</option>
                   <optgroup v-if="decks.length" label="Mes decks">
-                    <option v-for="d in decks" :key="'2v2-a2-' + d.id" :value="d.id">
+                    <option v-for="d in sortedPersonalDecks" :key="'2v2-a2-' + d.id" :value="d.id">
                       {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                     </option>
                   </optgroup>
@@ -723,7 +723,7 @@
                 <select v-model="team2Deck1Id" class="select select-bordered select-sm w-full bg-base-200" data-testid="2v2-deck-b1">
                   <option :value="null" disabled>Choisis un deck…</option>
                   <optgroup v-if="decks.length" label="Mes decks">
-                    <option v-for="d in decks" :key="'2v2-b1-' + d.id" :value="d.id">
+                    <option v-for="d in sortedPersonalDecks" :key="'2v2-b1-' + d.id" :value="d.id">
                       {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                     </option>
                   </optgroup>
@@ -740,7 +740,7 @@
                 <select v-model="team2Deck2Id" class="select select-bordered select-sm w-full bg-base-200" data-testid="2v2-deck-b2">
                   <option :value="null" disabled>Choisis un deck…</option>
                   <optgroup v-if="decks.length" label="Mes decks">
-                    <option v-for="d in decks" :key="'2v2-b2-' + d.id" :value="d.id">
+                    <option v-for="d in sortedPersonalDecks" :key="'2v2-b2-' + d.id" :value="d.id">
                       {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                     </option>
                   </optgroup>
@@ -830,7 +830,7 @@
             >
               <option :value="null" disabled>Choisis un deck…</option>
               <optgroup v-if="decks.length" label="Mes decks">
-                <option v-for="d in decks" :key="'my1-' + d.id" :value="d.id">
+                <option v-for="d in sortedPersonalDecks" :key="'my1-' + d.id" :value="d.id">
                   {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                 </option>
               </optgroup>
@@ -859,7 +859,7 @@
             >
               <option :value="null" disabled>Choisis un deck…</option>
               <optgroup v-if="decks.length" label="Mes decks">
-                <option v-for="d in decks" :key="'my2-' + d.id" :value="d.id">
+                <option v-for="d in sortedPersonalDecks" :key="'my2-' + d.id" :value="d.id">
                   {{ d.name }}{{ deckIsValid(d) ? "" : " — incomplet" }}
                 </option>
               </optgroup>

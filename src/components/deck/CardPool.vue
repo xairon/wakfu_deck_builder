@@ -286,19 +286,19 @@ const filterExtensions = computed(() => {
       .map((c) => c.extension.name)
       .filter((n) => n !== CUSTOM_EXTENSION_NAME),
   );
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
 });
 const filterMainTypes = computed(() => {
   const set = new Set(cardStore.allCards.map((c) => c.mainType));
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
 });
 const filterSubTypes = computed(() => {
   const set = new Set(cardStore.allCards.flatMap((c) => c.subTypes ?? []));
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
 });
 const filterRarities = computed(() => {
   const set = new Set(cardStore.allCards.map((c) => c.rarity));
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
 });
 const filterElements = computed(() => {
   // Valeurs telles que stockées dans les données ("Feu", "Eau"…) ; le filtre
@@ -314,7 +314,7 @@ const filterElements = computed(() => {
       )
       .filter(Boolean),
   );
-  return Array.from(set).sort();
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
 });
 
 // ── Pool computation ──────────────────────────────────────────────────────────
