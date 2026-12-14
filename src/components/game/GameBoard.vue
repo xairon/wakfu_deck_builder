@@ -2232,25 +2232,27 @@ watch(
     if (!len || len <= (prev ?? 0)) return;
     const ev = store.events[len - 1] as {
       type?: string;
-      seat?: "A" | "B" | "A1" | "A2" | "B1" | "B2";
-      text?: string;
+      actor?: "A" | "B" | "A1" | "A2" | "B1" | "B2" | "system";
+      payload?: { text?: string };
     };
-    if (ev?.type !== "say" || typeof ev.text !== "string") return;
-    const isDie = ev.text.includes("🎲");
+    const text = ev?.payload?.text;
+    if (ev?.type !== "SAID" || typeof text !== "string") return;
+    const isDie = text.includes("🎲");
     const isRps =
-      ev.text.includes("✊") ||
-      ev.text.includes("✋") ||
-      ev.text.includes("✌") ||
-      /Pierre|Feuille|Ciseaux/i.test(ev.text);
+      text.includes("✊") ||
+      text.includes("✋") ||
+      text.includes("✌") ||
+      /Pierre|Feuille|Ciseaux/i.test(text);
     if (!isDie && !isRps) return;
 
-    const actor = ev.seat
-      ? ((store.state.seats[ev.seat] as { playerName?: string } | undefined)?.playerName ?? ev.seat)
-      : "Un joueur";
+    const actor =
+      ev.actor && ev.actor !== "system"
+        ? ((store.state.seats[ev.actor] as { playerName?: string } | undefined)?.playerName ?? ev.actor)
+        : "Un joueur";
     rollAnimation.value = {
       icon: isDie ? "🎲" : "✊✋✌",
       actor,
-      result: ev.text,
+      result: text,
     };
     if (rollAnimTimer) clearTimeout(rollAnimTimer);
     rollAnimTimer = setTimeout(() => {
