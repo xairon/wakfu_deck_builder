@@ -131,8 +131,7 @@ function cardStyle(i: number): CSSProperties {
 /* Affordance « jouabilité » (comme MTGA) sur MA main : une carte injouable
    maintenant (coût/phase/tour) est estompée ; une carte jouable a un liseré doré. */
 .hand-fan__card--unplayable {
-  opacity: 0.4;
-  filter: grayscale(0.55) brightness(0.85);
+  opacity: 1;
 }
 .hand-fan__card--playable {
   filter: drop-shadow(0 0 6px rgba(240, 166, 43, 0.75))

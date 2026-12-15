@@ -115,21 +115,22 @@ export async function fetchHostedLobbiesFromDb(): Promise<HostedLobbyInfo[]> {
   if (!supabase) return [];
   const c = client();
   try {
-    let data: Array<{
+    type LobbyRow = {
       id: string;
       code: string;
       status: string;
       seat_a: string | null;
       seat_b: string | null;
       created_at: string;
-    }> | null = null;
+    };
+    let data: LobbyRow[] | null = null;
 
     if (typeof c.rpc === "function") {
       const { data: rpcData, error: rpcError } = await c.rpc(
         "list_active_lobbies",
       );
       if (!rpcError && rpcData) {
-        data = rpcData as typeof data;
+        data = rpcData as LobbyRow[];
       }
     }
 
@@ -143,7 +144,7 @@ export async function fetchHostedLobbiesFromDb(): Promise<HostedLobbyInfo[]> {
         .order("created_at", { ascending: false })
         .limit(20);
       if (res.error || !res.data) return [];
-      data = res.data as typeof data;
+      data = res.data as LobbyRow[];
     }
 
     if (!data) return [];
