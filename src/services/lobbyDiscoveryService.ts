@@ -115,25 +115,34 @@ export async function fetchHostedLobbiesFromDb(): Promise<HostedLobbyInfo[]> {
   if (!supabase) return [];
   const c = client();
   try {
-    const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
-    const { data, error } = await c
-      .from("games")
-      .select("id, code, status, seat_a, seat_b, created_at")
-      .in("status", ["lobby", "active", "started"])
-      .gt("created_at", twoHoursAgo)
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    if (error || !data) return [];
-
-    return (data as Array<{
+    const { data: rpcData, error: rpcError } = await c.rpc(
+      "list_active_lobbies",
+    );
+    let data = rpcData as Array<{
       id: string;
       code: string;
       status: string;
       seat_a: string | null;
       seat_b: string | null;
       created_at: string;
-    }>).map((row) => {
+    }> | null;
+
+    if (rpcError || !data) {
+      const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+      const res = await c
+        .from("games")
+        .select("id, code, status, seat_a, seat_b, created_at")
+        .in("status", ["lobby", "active", "started"])
+        .gt("created_at", twoHoursAgo)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (res.error || !res.data) return [];
+      data = res.data as typeof data;
+    }
+
+    if (!data) return [];
+
+    return data.map((row) => {
       const isStarted = row.status === "active" || Boolean(row.seat_b);
       return {
         code: row.code,

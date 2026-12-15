@@ -58,7 +58,11 @@ async function refresh() {
 
 onMounted(() => {
   unsubscribe = subscribeToHostedLobbies((updated) => {
-    lobbies.value = updated;
+    // Préserver les parties en cours issues de la DB si absentes de la présence Realtime
+    const dbStarted = lobbies.value.filter(
+      (l) => l.status === "started" && !updated.some((u) => u.code === l.code),
+    );
+    lobbies.value = [...updated, ...dbStarted];
   });
   void refresh();
 });
