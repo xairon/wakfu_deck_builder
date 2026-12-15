@@ -257,6 +257,10 @@
 
         <!-- ════ PAGE DROITE : feuille d'inventaire ════ -->
         <div class="min-w-0">
+          <DeckOwnershipToggle
+            class="mb-5"
+            :entries="ownershipEntries"
+          />
           <div
             v-if="resolvedCards.length === 0"
             class="border-y border-base-content/15 py-12 text-center font-mono text-[12px] uppercase text-base-content/45"
@@ -299,6 +303,12 @@
                     >
                       {{ paLabel(item.card) }}
                     </span>
+                    <OwnedBadge
+                      v-if="ownership.active.value"
+                      class="shrink-0 self-center"
+                      :owned="ownership.ownedCopies(item.card)"
+                      :needed="item.quantity"
+                    />
                   </button>
                 </li>
               </ul>
@@ -379,6 +389,9 @@ import { useAuthStore } from "@/stores/authStore";
 import { useToast } from "@/composables/useToast";
 import { decodeDeck, fetchDeckShare } from "@/utils/deckSharing";
 import CardZoomModal from "@/components/card/CardZoomModal.vue";
+import DeckOwnershipToggle from "@/components/deck/DeckOwnershipToggle.vue";
+import OwnedBadge from "@/components/deck/OwnedBadge.vue";
+import { useDeckOwnership } from "@/composables/useDeckOwnership";
 import type { DecodedDeckData } from "@/utils/deckSharing";
 import type { Card } from "@/types/cards";
 import { cardElement, cardCost, cardPaLabel } from "@/utils/cardDisplay";
@@ -449,6 +462,19 @@ const resolvedCards = computed<ResolvedCard[]>(() => {
   }
   return result;
 });
+
+const ownership = useDeckOwnership();
+
+// Bilan « possédées » : cartes du deck principal (hors réserve) ; une carte
+// non résolue compte comme manquante.
+const ownershipEntries = computed(() => [
+  ...resolvedCards.value
+    .filter((c) => !c.isReserve)
+    .map((c) => ({ card: c.card, quantity: c.quantity })),
+  ...unresolvedCards.value
+    .filter((c) => !c.isReserve)
+    .map((c) => ({ card: null, quantity: c.quantity })),
+]);
 
 const unresolvedCards = computed(() => {
   if (!decodedData.value) return [];

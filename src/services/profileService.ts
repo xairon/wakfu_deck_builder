@@ -49,6 +49,53 @@ export async function setUsername(
   return { ok: true };
 }
 
+/** Vrai si la collection de l'utilisateur courant est publique (collection_public). */
+export async function getMyCollectionPublic(): Promise<boolean> {
+  if (!supabase) return false;
+  const authStore = useAuthStore();
+  if (!authStore.userId) return false;
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("collection_public")
+    .eq("user_id", authStore.userId)
+    .maybeSingle();
+  if (error) {
+    console.error(
+      "[profileService] lecture de collection_public impossible :",
+      error,
+    );
+    return false;
+  }
+  return Boolean((data as { collection_public?: boolean } | null)?.collection_public);
+}
+
+/**
+ * Active / désactive le partage public de la collection. Exige un pseudo déjà
+ * défini (`profiles.username`) : c'est lui qui sert d'adresse
+ * (/collection/publique/<pseudo>).
+ */
+export async function setCollectionPublic(
+  isPublic: boolean,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase)
+    return { ok: false, error: "Service indisponible (hors-ligne)." };
+  const authStore = useAuthStore();
+  if (!authStore.userId) return { ok: false, error: "Connecte-toi d'abord." };
+  const profile = await getMyProfile();
+  if (!profile) {
+    return {
+      ok: false,
+      error: "Définis d'abord un pseudo public dans ton profil.",
+    };
+  }
+  const { error } = await supabase
+    .from("profiles")
+    .update({ collection_public: isPublic })
+    .eq("user_id", authStore.userId);
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 /** Résout des pseudos par user_id (pour afficher les auteurs dans la galerie). */
 export async function getUsernames(
   userIds: string[],

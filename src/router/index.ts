@@ -35,6 +35,14 @@ const router = createRouter({
       meta: { guest: true },
     },
     {
+      path: "/collection/publique/:username",
+      name: "publicCollection",
+      component: () => import("@/views/PublicCollectionView.vue"),
+      // Public : collection d'un autre compte, visible seulement s'il a
+      // activé le partage (collection_public) — la RLS protège les lectures.
+      meta: { guest: true },
+    },
+    {
       path: "/decks",
       name: "decks",
       component: DecksView,

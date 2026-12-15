@@ -453,7 +453,11 @@
 
       <!-- Réserve -->
       <section v-if="reserveGroups.length">
-        <DeckCardGrid :groups="reserveGroups" @select="openZoom" />
+        <DeckCardGrid
+          :groups="reserveGroups"
+          :ownership-toggle="false"
+          @select="openZoom"
+        />
       </section>
 
       <!-- Simulateur de pioche (goldfishing) -->

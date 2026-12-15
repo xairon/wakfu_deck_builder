@@ -193,6 +193,11 @@
                   </button>
                 </div>
 
+                <DeckOwnershipToggle
+                  class="mb-3"
+                  :entries="mainEntries"
+                />
+
                 <!-- Grille -->
                 <div
                   v-if="viewMode === 'grid'"
@@ -211,12 +216,19 @@
                         :src="cardThumb(entry.card)"
                         :alt="entry.name"
                         class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                        :class="ownership.active.value && ownedOf(entry) === 0 ? 'opacity-45 grayscale' : ''"
                         loading="lazy"
                         @error="onImgFallback"
                       />
                       <div v-else class="flex items-center justify-center h-full p-2 text-center text-xs text-base-content/50">
                         {{ entry.name }}
                       </div>
+                      <OwnedBadge
+                        v-if="ownership.active.value"
+                        class="absolute bottom-1 left-1 rounded shadow"
+                        :owned="ownedOf(entry)"
+                        :needed="entry.quantity"
+                      />
                       <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-xs font-bold shadow">
                         ×{{ entry.quantity }}
                       </span>
@@ -269,8 +281,15 @@
                         </span>
                       </div>
                     </div>
-                    <span class="font-mono font-bold text-base text-primary shrink-0 tabular">
-                      ×{{ entry.quantity }}
+                    <span class="flex shrink-0 items-center gap-2">
+                      <OwnedBadge
+                        v-if="ownership.active.value"
+                        :owned="ownedOf(entry)"
+                        :needed="entry.quantity"
+                      />
+                      <span class="font-mono font-bold text-base text-primary tabular">
+                        ×{{ entry.quantity }}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -295,12 +314,19 @@
                         :src="cardThumb(entry.card)"
                         :alt="entry.name"
                         class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                        :class="ownership.active.value && ownedOf(entry) === 0 ? 'opacity-45 grayscale' : ''"
                         loading="lazy"
                         @error="onImgFallback"
                       />
                       <div v-else class="flex items-center justify-center h-full p-2 text-center text-xs text-base-content/50">
                         {{ entry.name }}
                       </div>
+                      <OwnedBadge
+                        v-if="ownership.active.value"
+                        class="absolute bottom-1 left-1 rounded shadow"
+                        :owned="ownedOf(entry)"
+                        :needed="entry.quantity"
+                      />
                       <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-xs font-bold shadow">
                         ×{{ entry.quantity }}
                       </span>
@@ -379,6 +405,9 @@ import { useDeckStore } from "@/stores/deckStore";
 import { elementColors } from "@/config/elementColors";
 import { getIllustrationPath, getThumbPath } from "@/utils/imagePaths";
 import CardZoomModal from "@/components/card/CardZoomModal.vue";
+import DeckOwnershipToggle from "@/components/deck/DeckOwnershipToggle.vue";
+import OwnedBadge from "@/components/deck/OwnedBadge.vue";
+import { useDeckOwnership } from "@/composables/useDeckOwnership";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -398,6 +427,11 @@ const deckStore = useDeckStore();
 
 const viewMode = ref<"grid" | "list">("grid");
 const zoomCard = ref<Card | null>(null);
+const ownership = useDeckOwnership();
+
+function ownedOf(entry: { card?: Card | null }): number {
+  return entry.card ? ownership.ownedCopies(entry.card) : 0;
+}
 
 // Touche Échap pour fermer
 function onKeyDown(e: KeyboardEvent) {

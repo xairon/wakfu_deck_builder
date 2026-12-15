@@ -1,9 +1,13 @@
 <template>
   <div data-testid="deck-card-grid" :data-view="view">
-    <div class="mb-4 flex items-center justify-end">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <DeckOwnershipToggle
+        v-if="ownershipToggle"
+        :entries="allEntries"
+      />
       <button
         type="button"
-        class="btn btn-ghost btn-xs gap-2"
+        class="btn btn-ghost btn-xs ml-auto gap-2"
         data-testid="toggle-view"
         @click="view = view === 'grid' ? 'list' : 'grid'"
       >
@@ -37,7 +41,12 @@
               v-if="e.card"
               :src="cardImg(e.card)"
               :alt="e.name"
-              class="h-full w-full object-cover"
+              class="h-full w-full object-cover transition"
+              :class="
+                ownership.active.value && ownedOf(e) === 0
+                  ? 'opacity-45 grayscale'
+                  : ''
+              "
               loading="lazy"
               @error="onImgError"
             />
@@ -48,6 +57,12 @@
               {{ e.name }}
             </div>
           </div>
+          <OwnedBadge
+            v-if="ownership.active.value"
+            class="absolute bottom-1 left-1"
+            :owned="ownedOf(e)"
+            :needed="e.quantity"
+          />
           <span
             class="absolute bottom-1 right-1 bg-base-100/90 px-1 font-mono text-[11px] font-bold tabular"
             >×{{ e.quantity }}</span
@@ -76,6 +91,12 @@
             class="shrink-0 font-mono text-[11px] uppercase tracking-wide text-base-content/55"
             >{{ cardPaLabel(e.card) }}</span
           >
+          <OwnedBadge
+            v-if="ownership.active.value"
+            class="ml-3 shrink-0"
+            :owned="ownedOf(e)"
+            :needed="e.quantity"
+          />
           <span class="ml-3 shrink-0 font-mono tabular text-base-content/70"
             >×{{ e.quantity }}</span
           >
@@ -86,18 +107,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import type { Card } from "@/types/cards";
-import type { DeckGalleryGroup } from "./deckGallery";
+import type { DeckGalleryEntry, DeckGalleryGroup } from "./deckGallery";
+import DeckOwnershipToggle from "./DeckOwnershipToggle.vue";
+import OwnedBadge from "./OwnedBadge.vue";
+import { useDeckOwnership } from "@/composables/useDeckOwnership";
 import { cardSpineColor, cardPaLabel } from "@/utils/cardDisplay";
 import { getThumbPath } from "@/utils/imagePaths";
 import { useCardPreview } from "@/composables/useCardPreview";
 
-defineProps<{ groups: DeckGalleryGroup[] }>();
+const props = withDefaults(
+  defineProps<{
+    groups: DeckGalleryGroup[];
+    /**
+     * Afficher l'interrupteur « Mes cartes possédées » + bilan. À désactiver
+     * sur une 2e grille de la même page (réserve) : les badges suivent quand
+     * même l'interrupteur, partagé.
+     */
+    ownershipToggle?: boolean;
+  }>(),
+  { ownershipToggle: true },
+);
 const emit = defineEmits<{ (e: "select", card: Card): void }>();
 
 const view = ref<"grid" | "list">("grid");
 const preview = useCardPreview();
+const ownership = useDeckOwnership();
+
+const allEntries = computed(() => props.groups.flatMap((g) => g.entries));
+
+function ownedOf(e: DeckGalleryEntry): number {
+  return e.card ? ownership.ownedCopies(e.card) : 0;
+}
 
 function cardImg(card: Card): string {
   if (card.imageUrl) return card.imageUrl;
