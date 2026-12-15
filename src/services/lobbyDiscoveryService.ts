@@ -115,19 +115,25 @@ export async function fetchHostedLobbiesFromDb(): Promise<HostedLobbyInfo[]> {
   if (!supabase) return [];
   const c = client();
   try {
-    const { data: rpcData, error: rpcError } = await c.rpc(
-      "list_active_lobbies",
-    );
-    let data = rpcData as Array<{
+    let data: Array<{
       id: string;
       code: string;
       status: string;
       seat_a: string | null;
       seat_b: string | null;
       created_at: string;
-    }> | null;
+    }> | null = null;
 
-    if (rpcError || !data) {
+    if (typeof c.rpc === "function") {
+      const { data: rpcData, error: rpcError } = await c.rpc(
+        "list_active_lobbies",
+      );
+      if (!rpcError && rpcData) {
+        data = rpcData as typeof data;
+      }
+    }
+
+    if (!data) {
       const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
       const res = await c
         .from("games")
