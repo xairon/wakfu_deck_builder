@@ -160,6 +160,32 @@ describe("useCardFilter — filterCards", () => {
     ).toEqual(["a", "b"]);
   });
 
+  it("effectQuery : trouve les cartes par leurs mots-clés dans card.keywords (ex: Résistance, Recette)", () => {
+    const chevalier = createMockAllyCard({
+      id: "chevalier-tenebres",
+      name: "Chevalier Ténèbres",
+      effects: [{ description: "Défense", isOncePerTurn: false, requiresIncline: false }],
+      keywords: [{ name: "Résistance", description: "1" }],
+    } as never);
+    const equip = createMockAllyCard({
+      id: "equip-recette",
+      name: "Équipement Recette",
+      effects: [],
+      keywords: [{ name: "Recette", description: "2 ressources" }],
+    } as never);
+    const plain = createMockAllyCard({
+      id: "plain",
+      effects: [{ description: "Piochez 1 carte.", isOncePerTurn: false, requiresIncline: false }],
+    });
+
+    expect(
+      filterCards([chevalier, equip, plain], { ...base, effectQuery: "résistance" }).map((c) => c.id),
+    ).toEqual(["chevalier-tenebres"]);
+    expect(
+      filterCards([chevalier, equip, plain], { ...base, effectQuery: "recette" }).map((c) => c.id),
+    ).toEqual(["equip-recette"]);
+  });
+
   it("element : filtre insensible à la casse (critère minuscule vs donnée capitalisée)", () => {
     // Régression : les données stockent "Feu", mais le sélecteur d'élément
     // (CardPool/CollectionView) passe la valeur en minuscules. Un === strict

@@ -66,22 +66,26 @@ export interface FilterCriteria {
  * n'existe pas sur HeroCard).
  */
 function cardEffectTexts(card: Card): string[] {
-  const collect = (effects: Array<{ name?: string; description: string }> | undefined) => {
+  const collect = (effects: Array<{ name?: string; description?: string }> | undefined) => {
     const out: string[] = [];
     for (const e of effects ?? []) {
-      if (isEffectAnnotation(e)) continue;
+      if (isEffectAnnotation(e as { description: string })) continue;
       if (e.name) out.push(e.name);
       if (e.description) out.push(e.description);
     }
     return out;
   };
+  const kwTexts = collect(
+    (card as { keywords?: Array<{ name?: string; description?: string }> }).keywords,
+  );
   if (isHeroCard(card)) {
     return [
       ...collect(card.recto?.effects),
       ...collect(card.verso?.effects),
+      ...kwTexts,
     ];
   }
-  return collect(card.effects);
+  return [...collect(card.effects), ...kwTexts];
 }
 
 /**
