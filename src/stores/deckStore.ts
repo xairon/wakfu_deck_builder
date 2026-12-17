@@ -602,6 +602,8 @@ export const useDeckStore = defineStore("deck", () => {
       void (async () => {
         try {
           if (!isSupabaseConfigured()) return;
+          const { unpublishDeck } = await import("@/services/publicDeckService");
+          await unpublishDeck(id);
           await deleteDeckFromCloud(id);
         } catch {
           /* best-effort */
