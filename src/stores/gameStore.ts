@@ -1317,7 +1317,25 @@ export const useGameStore = defineStore("game", () => {
       },
     );
     void resyncFrom(0); // rattrape tout event émis avant que l'abonnement soit vivant
+
+    // Filet de sécurité temps réel pour le spectateur : rattrape les éventuels
+    // événements manqués ou retardés par Realtime toutes les 2 secondes.
+    if (spectatorPollTimer) {
+      clearInterval(spectatorPollTimer);
+      spectatorPollTimer = null;
+    }
+    if (isSpectator.value) {
+      spectatorPollTimer = setInterval(() => {
+        if (!online.value || !isSpectator.value) return;
+        const last = events.value[events.value.length - 1] as
+          | { seq?: number }
+          | undefined;
+        void resyncFrom(last?.seq ?? 0);
+      }, 2000);
+    }
   }
+
+  let spectatorPollTimer: ReturnType<typeof setInterval> | null = null;
 
   const opponentTargetedCardId = ref<string | null>(null);
 
@@ -1332,6 +1350,10 @@ export const useGameStore = defineStore("game", () => {
   }
 
   function disconnectOnline(): void {
+    if (spectatorPollTimer) {
+      clearInterval(spectatorPollTimer);
+      spectatorPollTimer = null;
+    }
     onlineUnsub?.();
     onlineUnsub = null;
     onlineTransport = null;
