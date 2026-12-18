@@ -3658,6 +3658,22 @@ onUnmounted(() => {
     transition: all 0.25s ease-in-out;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
   }
+
+@media (max-width: 640px) {
+  .gtopbar {
+    top: 4px;
+    left: 4px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0 4px;
+    border-radius: 8px;
+  }
+  .gtopbar__content {
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
   .gtopbar__mini-badge {
     display: flex;
     align-items: center;
