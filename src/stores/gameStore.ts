@@ -1331,7 +1331,7 @@ export const useGameStore = defineStore("game", () => {
           | { seq?: number }
           | undefined;
         void resyncFrom(last?.seq ?? 0);
-      }, 800);
+      }, 350);
     }
   }
 
