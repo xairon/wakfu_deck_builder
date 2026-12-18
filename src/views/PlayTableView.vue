@@ -1080,7 +1080,7 @@
 
     <!-- Adversaire déconnecté : bandeau de grâce avec minuteur de 30 secondes + réclamation de victoire -->
     <div
-      v-if="opponentGone || !network.isOnline.value"
+      v-if="(opponentGone && !store.isSpectator) || !network.isOnline.value"
       class="gdisconnect"
       data-testid="opponent-disconnected"
       role="status"
