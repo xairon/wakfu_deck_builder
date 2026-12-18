@@ -8,7 +8,7 @@
  * Table ASSISTÉE : pioche/mulligan/tours automatisés, effets joués à la main.
  */
 import { defineStore } from "pinia";
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import type { Card, Deck } from "@/types/cards";
 import type {
   DraftEvent,
