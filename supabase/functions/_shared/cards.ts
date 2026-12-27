@@ -20,5 +20,23 @@ export async function loadCards(
     if (error) throw new Error(error.message);
     for (const r of data ?? []) map.set(r.id as string, r.data as Card);
   }
+  // Repli sur `custom_cards` pour les cartes personnalisées (`custom-<uuid>` ou `<uuid>`)
+  const missing = uniq.filter((id) => !map.has(id));
+  if (missing.length > 0) {
+    const rawIds = [
+      ...new Set(missing.flatMap((id) => [id, id.replace(/^custom-/, "")])),
+    ];
+    const { data: customRows } = await db
+      .from("custom_cards")
+      .select("id, card_data")
+      .in("id", rawIds);
+    for (const r of customRows ?? []) {
+      const cid = String(r.id);
+      const card = r.card_data as Card;
+      map.set(cid, card);
+      map.set(`custom-${cid}`, card);
+      if (card?.id) map.set(card.id, card);
+    }
+  }
   return map;
 }
