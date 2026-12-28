@@ -280,7 +280,8 @@ function clearSharedCollection() {
   sharedCollectionUser.value = null;
   sharedCollectionIds.value = new Set();
   if (route?.query?.fromCollection) {
-    const { fromCollection: _, ...rest } = route.query;
+    const rest = { ...route.query };
+    delete rest.fromCollection;
     void router.replace({ query: rest });
   }
 }
