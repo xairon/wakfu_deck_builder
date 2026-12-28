@@ -263,7 +263,7 @@ watch(
       const ids = new Set<string>();
       if (res.status === "ok") {
         for (const entry of res.entries) {
-          if ((entry.quantity ?? 0) + (entry.foil ?? 0) > 0) {
+          if ((entry.normal ?? 0) + (entry.foil ?? 0) > 0) {
             ids.add(entry.cardId);
           }
         }
