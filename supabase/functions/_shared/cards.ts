@@ -24,7 +24,12 @@ export async function loadCards(
   const missing = uniq.filter((id) => !map.has(id));
   if (missing.length > 0) {
     const rawIds = [
-      ...new Set(missing.flatMap((id) => [id, id.replace(/^custom-/, "")])),
+      ...new Set(
+        missing.flatMap((id) => {
+          const base = id.replace(/_(recto|verso)$/, "");
+          return [id, base, base.replace(/^custom-/, "")];
+        }),
+      ),
     ];
     const { data: customRows } = await db
       .from("custom_cards")
@@ -35,6 +40,7 @@ export async function loadCards(
       const card = r.card_data as Card;
       map.set(cid, card);
       map.set(`custom-${cid}`, card);
+      map.set(`custom-${cid}_recto`, card);
       if (card?.id) map.set(card.id, card);
     }
   }
