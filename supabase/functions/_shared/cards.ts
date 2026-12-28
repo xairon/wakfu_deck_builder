@@ -27,7 +27,7 @@ export async function loadCards(
       ...new Set(
         missing.flatMap((id) => {
           const base = id.replace(/_(recto|verso)$/, "");
-          return [id, base, base.replace(/^custom-/, "")];
+          return [id, base, base.replace(/^custom[-_]/, "")];
         }),
       ),
     ];
@@ -39,6 +39,8 @@ export async function loadCards(
       const cid = String(r.id);
       const card = r.card_data as Card;
       map.set(cid, card);
+      map.set(`custom_${cid}`, card);
+      map.set(`custom_${cid}_recto`, card);
       map.set(`custom-${cid}`, card);
       map.set(`custom-${cid}_recto`, card);
       if (card?.id) map.set(card.id, card);
