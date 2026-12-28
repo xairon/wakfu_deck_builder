@@ -40,6 +40,24 @@
     @update:effect-query="filterEffectQuery = $event"
     class="mb-4"
   />
+  <div
+    v-if="sharedCollectionUser"
+    class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs"
+    data-testid="shared-collection-banner"
+  >
+    <span>
+      📦 Filtré sur la collection publique de
+      <strong>{{ sharedCollectionUser }}</strong>
+      ({{ sharedCollectionIds.size }} carte{{ sharedCollectionIds.size > 1 ? "s" : "" }})
+    </span>
+    <button
+      type="button"
+      class="btn btn-xs btn-ghost text-error"
+      @click="clearSharedCollection"
+    >
+      ✕ Quitter ce filtre
+    </button>
+  </div>
   <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-4">
       <label class="flex cursor-pointer items-center gap-2">
@@ -200,6 +218,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { getPublicCollectionByUsername } from "@/services/publicCollectionService";
 import { getThumbPath } from "@/utils/imagePaths";
 import { elementColor as elementColorByEl } from "@/config/elementColors";
 import { useDeckStore } from "@/stores/deckStore";
@@ -222,6 +242,48 @@ const cardStore = useCardStore();
 const deckStore = useDeckStore();
 const authStore = useAuthStore();
 const preview = useCardPreview();
+const route = useRoute();
+const router = useRouter();
+
+const sharedCollectionUser = ref<string | null>(null);
+const sharedCollectionIds = ref<Set<string>>(new Set());
+
+watch(
+  () => route?.query?.fromCollection,
+  async (val) => {
+    const username = typeof val === "string" ? val.trim() : "";
+    if (!username) {
+      sharedCollectionUser.value = null;
+      sharedCollectionIds.value = new Set();
+      return;
+    }
+    sharedCollectionUser.value = username;
+    try {
+      const res = await getPublicCollectionByUsername(username);
+      const ids = new Set<string>();
+      if (res.status === "ok") {
+        for (const entry of res.entries) {
+          if ((entry.quantity ?? 0) + (entry.foil ?? 0) > 0) {
+            ids.add(entry.cardId);
+          }
+        }
+      }
+      sharedCollectionIds.value = ids;
+    } catch {
+      sharedCollectionIds.value = new Set();
+    }
+  },
+  { immediate: true },
+);
+
+function clearSharedCollection() {
+  sharedCollectionUser.value = null;
+  sharedCollectionIds.value = new Set();
+  if (route?.query?.fromCollection) {
+    const { fromCollection: _, ...rest } = route.query;
+    void router.replace({ query: rest });
+  }
+}
 
 /** Nom d'extension des cartes custom (identique à buildCanonicalCardFromInput). */
 const CUSTOM_EXTENSION_NAME = "Cartes Personnalisées";
@@ -426,8 +488,12 @@ const pool = computed(() => {
     minForce: filterMinForce.value,
     maxForce: filterMaxForce.value,
     effectQuery: filterEffectQuery.value,
-    hideNotOwned: filterHideNotOwned.value,
-    ownedIds: ownedIds.value,
+    hideNotOwned: sharedCollectionUser.value
+      ? true
+      : filterHideNotOwned.value,
+    ownedIds: sharedCollectionUser.value
+      ? sharedCollectionIds.value
+      : ownedIds.value,
   };
   const filtered = filterCards(cardStore.allCards, criteria);
   return sortCards(filtered, filterSortField.value, filterSortDesc.value);

@@ -2,7 +2,19 @@
   <div class="collection-view w-full px-2">
     <div class="flex flex-col gap-6 max-w-screen-xl mx-auto">
       <!-- En-tête avec le titre et la progression -->
-      <CollectionHeader />
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <CollectionHeader class="flex-1" />
+        <button
+          v-if="isAuthenticated && shareUsername"
+          type="button"
+          class="btn btn-outline btn-sm gap-1.5"
+          title="Copier le lien public de ma collection"
+          data-testid="share-collection-btn"
+          @click="copyShareCollectionUrl"
+        >
+          🔗 Partager ma collection
+        </button>
+      </div>
 
       <!-- Titre de section : filet à crans -->
       <p class="section-rule eyebrow">
@@ -776,6 +788,20 @@ const gridRef = ref<InstanceType<typeof CollectionGrid> | null>(null);
 const bulkActions = useBulkCollectionActions();
 
 const isAuthenticated = computed(() => authStore.isAuthenticated);
+const shareUsername = computed(
+  () => authStore.user?.displayName || authStore.user?.email?.split("@")[0] || "",
+);
+
+async function copyShareCollectionUrl() {
+  if (!shareUsername.value) return;
+  const url = `${window.location.origin}/collection/publique/${encodeURIComponent(shareUsername.value)}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast.success("Lien de partage de votre collection copié !");
+  } catch {
+    toast.info(url);
+  }
+}
 
 // Ajout d'une référence pour suivre les erreurs d'image
 const imageHasError = ref(false);

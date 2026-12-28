@@ -8,9 +8,19 @@
       >
         <span aria-hidden="true">‹</span> Ma collection
       </router-link>
-      <h1 class="mt-3 truncate font-display text-4xl sm:text-5xl">
-        Collection de {{ username }}
-      </h1>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="truncate font-display text-4xl sm:text-5xl">
+          Collection de {{ username }}
+        </h1>
+        <router-link
+          v-if="!loading && !errorMessage"
+          :to="`/deck-builder?fromCollection=${encodeURIComponent(username)}`"
+          class="btn btn-primary btn-sm gap-1.5"
+          data-testid="build-deck-from-public-collection"
+        >
+          🛠️ Créer un deck avec cette collection
+        </router-link>
+      </div>
       <p class="mt-2 text-base-content/70">
         Vue publique en lecture seule — les quantités affichées sont celles de
         {{ username }}, pas les tiennes.
