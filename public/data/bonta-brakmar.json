@@ -7450,7 +7450,27 @@
         "elements": ["Eau", "Feu"],
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "ops": [
+            {
+              "op": "damageTarget",
+              "n": 2,
+              "element": "Feu",
+              "heroes": true,
+              "zones": ["monde", "havreSac"]
+            },
+            {
+              "op": "damageTarget",
+              "n": 2,
+              "element": "Feu",
+              "heroes": true,
+              "zones": ["monde", "havreSac"]
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["damage-target"]
       }
     ],
     "keywords": [],
@@ -10818,7 +10838,17 @@
         "description": "Annulez les effets de la Réaction qui vient d'être jouée.",
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played"]
       }
     ],
     "keywords": [],
@@ -11857,7 +11887,17 @@
         "description": "Déclamez une tirade amoureuse à l'adversaire de votre choix. Vous gagnez 1 XP.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "ops": [
+            {
+              "op": "gainXp",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["gain-xp"]
       }
     ],
     "keywords": [],
@@ -12254,7 +12294,17 @@
         "description": "Annulez les effets de l'Action de Niveau inférieur ou égal à 2 qui vient d'être jouée.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played"]
       }
     ],
     "keywords": [],
@@ -12914,7 +12964,21 @@
         "description": "Annulez les effets de l'Action qui vient d'être jouée. Son contrôleur se défausse d'une carte de sa main.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            },
+            {
+              "op": "discardFromHand",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played", "discard-from-hand"]
       }
     ],
     "keywords": [],
@@ -13919,7 +13983,17 @@
         "description": "Annulez tous les effets de la carte qui vient d'être jouée et placez-la dans la Défausse de son propriétaire.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played"]
       }
     ],
     "keywords": [],

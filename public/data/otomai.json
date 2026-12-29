@@ -791,7 +791,17 @@
         "description": "Quand le Craqueboule Poli apparaît en , votre Héros gagne +3 en Force jusqu'à la fin du tour.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onArrive",
+          "ops": [
+            {
+              "op": "buffForceHeroSelf",
+              "n": 3
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["buff-force-hero-self"]
       },
       {
         "description": "Ces Alliés apparaissent en Renfort s'ils sont joués par l'intermédiaire de leur pouvoir Renfort. Leur pouvoir ne se déclenche pas s'ils sont joués en dehors du combat, ou s'ils sont mis en jeu par une Action ou un autre pouvoir lors d'un combat, et ce même si votre Héros est attaquant.",

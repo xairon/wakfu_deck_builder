@@ -1175,7 +1175,17 @@
         "description": "Quand votre Héros attaque, il gagne +2 en Force jusqu'à la fin du tour.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onSelfAttacks",
+          "ops": [
+            {
+              "op": "buffForceHeroSelf",
+              "n": 2
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["buff-force-hero-self"]
       },
       {
         "description": "A la fin de votre tour, si votre Héros n'a pas attaqué ce tour-ci, l'Arène des Démons des lui inflige 3 Dommages .",

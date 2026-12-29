@@ -281,7 +281,17 @@
         "description": "Au début du tour de chaque joueur, vous pouvez redressez Bowissette.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTurnStart",
+          "optional": true,
+          "ops": [
+            {
+              "op": "untapSelf"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["untap-self"]
       }
     ],
     "keywords": [],
@@ -559,7 +569,17 @@
         "description": "Annulez les effets de l'Action, du Sort ou du pouvoir qui vient d'être joué.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played"]
       },
       {
         "description": "Échec critique annule les effets de l'Action, du Sort ou du pouvoir qui vient d'être joué. Les pouvoirs déclenchés (ce qui inclus les pouvoirs d'apparition), généralement de la forme « Quand …, » sont déclenchés suite à un événement et ne sont pas considérés comme joués. Échec critique ne permet donc pas de les annuler.",

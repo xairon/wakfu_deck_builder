@@ -1197,4 +1197,173 @@ export const CARD_SCRIPTS: Record<string, Record<number, CardScriptEntry>> = {
       ],
     },
   },
+  // ── Amakna (vague 3) ───────────────────────────────────────────────────────
+  "ronces-apaisantes-amakna": {
+    0: {
+      trigger: "onPlay",
+      ops: [
+        { op: "playerLoseStatTurn", stat: "pm", n: 1 },
+        { op: "healHeroTarget", n: 3 },
+      ],
+    },
+  },
+  // ── Astrub (vague 1) ───────────────────────────────────────────────────────
+  "croissant-de-xav-le-boulanger-astrub": {
+    0: {
+      trigger: "onPlay",
+      ops: [
+        { op: "playerGainStat", stat: "pa", n: 1 },
+        { op: "draw", n: 1 },
+      ],
+    },
+  },
+  "temple-enutrof-astrub": {
+    0: {
+      trigger: "onTap",
+      ops: [
+        { op: "costRecycle", n: 1 },
+        { op: "draw", n: 1 },
+      ],
+    },
+  },
+  "aiguille-a-tricoter-astrub": {
+    0: {
+      trigger: "onTap",
+      ops: [
+        {
+          op: "damageTarget",
+          n: 1,
+          element: "Neutre",
+          heroes: true,
+          zones: ["monde", "havreSac"],
+        },
+      ],
+    },
+  },
+  // ── Bonta-Brâkmar (vague 1) ────────────────────────────────────────────────
+  "o-ma-mie-bonta-brakmar": {
+    0: {
+      trigger: "onPlay",
+      ops: [{ op: "gainXp", n: 1 }],
+    },
+  },
+  "feu-de-brousse-bonta-brakmar": {
+    0: {
+      trigger: "onPlay",
+      ops: [
+        {
+          op: "damageTarget",
+          n: 2,
+          element: "Feu",
+          heroes: true,
+          zones: ["monde", "havreSac"],
+        },
+        {
+          op: "damageTarget",
+          n: 2,
+          element: "Feu",
+          heroes: true,
+          zones: ["monde", "havreSac"],
+        },
+      ],
+    },
+  },
+  "mage-ax-de-madrestam-bonta-brakmar": {
+    0: {
+      trigger: "onTap",
+      reactionOnly: true,
+      ops: [{ op: "cancelLastPlayed" }],
+    },
+  },
+  "oups-bonta-brakmar": {
+    0: {
+      trigger: "onPlay",
+      reactionOnly: true,
+      ops: [{ op: "cancelLastPlayed" }],
+    },
+  },
+  "poisse-bonta-brakmar": {
+    1: {
+      trigger: "onPlay",
+      reactionOnly: true,
+      ops: [
+        { op: "cancelLastPlayed" },
+        { op: "discardFromHand", n: 1 },
+      ],
+    },
+  },
+  "rire-du-corbeau-noir-bonta-brakmar": {
+    0: {
+      trigger: "onPlay",
+      reactionOnly: true,
+      ops: [{ op: "cancelLastPlayed" }],
+    },
+  },
+  // ── Dofus Collection (vague 1) ─────────────────────────────────────────────
+  "dofus-emeraude-dofus-collection": {
+    1: {
+      trigger: "onArrive",
+      ops: [
+        { op: "heroGainPv", n: 99 },
+        { op: "gainXp", n: 2 },
+      ],
+    },
+  },
+  // ── Incarnam (vague 1) ─────────────────────────────────────────────────────
+  "arene-des-demons-des-heures-incarnam": {
+    1: {
+      trigger: "onSelfAttacks",
+      ops: [{ op: "buffForceHeroSelf", n: 2 }],
+    },
+  },
+  // ── Chaos d'Ogrest (vague 1) ───────────────────────────────────────────────
+  "bottes-harry-chaos-dogrest": {
+    0: {
+      trigger: "onSelfAttacks",
+      ops: [{ op: "playerGainStat", stat: "pm", n: 1 }],
+    },
+  },
+  // ── Île des Wabbits (vague 1) ──────────────────────────────────────────────
+  "bowissette-ile-des-wabbits": {
+    0: {
+      trigger: "onTurnStart",
+      optional: true,
+      ops: [{ op: "untapSelf" }],
+    },
+  },
+  "echec-critique-ile-des-wabbits": {
+    0: {
+      trigger: "onPlay",
+      reactionOnly: true,
+      ops: [{ op: "cancelLastPlayed" }],
+    },
+  },
+  // ── Otomaï (vague 1) ───────────────────────────────────────────────────────
+  "craqueboule-poli-otomai": {
+    1: {
+      trigger: "onArrive",
+      ops: [{ op: "buffForceHeroSelf", n: 3 }],
+    },
+  },
+  // ── Pandala (vague 1) ──────────────────────────────────────────────────────
+  "abrakaska-ancestral-pandala": {
+    0: {
+      trigger: "onTap",
+      ops: [
+        {
+          op: "buffForceTarget",
+          n: -1,
+          heroes: true,
+          zones: ["monde", "havreSac"],
+        },
+      ],
+    },
+  },
+  "atouin-pandala": {
+    0: {
+      trigger: "onTurnStart",
+      optional: true,
+      ops: [{ op: "recycleFromDiscard", n: 1 }],
+    },
+  },
 };

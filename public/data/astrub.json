@@ -22,7 +22,20 @@
         "elements": ["Terre"],
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "ops": [
+            {
+              "op": "damageTarget",
+              "n": 1,
+              "element": "Neutre",
+              "heroes": true,
+              "zones": ["monde", "havreSac"]
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["damage-target"]
       }
     ],
     "keywords": [
@@ -2145,7 +2158,22 @@
         "description": "Le joueur de votre choix gagne 1 PA jusqu'au début de votre prochain tour. Piochez une carte.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "ops": [
+            {
+              "op": "playerGainStat",
+              "stat": "pa",
+              "n": 1
+            },
+            {
+              "op": "draw",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["player-gain-stat", "draw"]
       }
     ],
     "keywords": [],
@@ -7323,7 +7351,21 @@
         "description": "Recyclez une carte de votre main, puis piochez une carte.",
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "ops": [
+            {
+              "op": "costRecycle",
+              "n": 1
+            },
+            {
+              "op": "draw",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cost-recycle", "draw"]
       },
       {
         "description": "Si vous n'avez pas de carte en main, vous ne pouvez pas recycler, vous ne piochez pas.",

@@ -6021,7 +6021,22 @@
         "description": "Le joueur de votre choix perd 1 PM jusqu'à la fin de son prochain tour. Son Héros regagne 3 PV.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "ops": [
+            {
+              "op": "playerLoseStatTurn",
+              "stat": "pm",
+              "n": 1
+            },
+            {
+              "op": "healHeroTarget",
+              "n": 3
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["player-lose-stat-turn", "heal-hero-target"]
       }
     ],
     "keywords": [],

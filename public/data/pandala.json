@@ -22,7 +22,19 @@
         "elements": ["Terre"],
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "ops": [
+            {
+              "op": "buffForceTarget",
+              "n": -1,
+              "heroes": true,
+              "zones": ["monde", "havreSac"]
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["buff-force-target"]
       },
       {
         "description": "Le pouvoir de la Panoplie Ancestrale se déclenche quand une carte est sur le point d'être mise dans la Défausse d'un adversaire, quelque soit la zone dont elle provient. Ce pouvoir de Panoplie génère un pouvoir de remplacement : la carte ainsi recyclée ne passe jamais par la Défausse de son propriétaire.",
@@ -395,7 +407,18 @@
         "elements": ["Feu", "Terre"],
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTurnStart",
+          "optional": true,
+          "ops": [
+            {
+              "op": "recycleFromDiscard",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["recycle-from-discard"]
       },
       {
         "description": "Si vous recyclez une carte , votre Héros regagne 2 PV. Si vous recyclez une carte , le Porteur de l'Atouin gagne +2 en Force jusqu'à la fin du tour.",

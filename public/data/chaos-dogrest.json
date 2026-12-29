@@ -1181,7 +1181,18 @@
         "description": "Quand le Porteur des Bottes Harry attaque, vous gagnez +1 PM jusqu'à la fin du combat.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onSelfAttacks",
+          "ops": [
+            {
+              "op": "playerGainStat",
+              "stat": "pm",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["player-gain-stat"]
       }
     ],
     "keywords": [

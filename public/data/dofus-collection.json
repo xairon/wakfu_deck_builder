@@ -2540,7 +2540,21 @@
         "description": "Quand le Dofus Émeraude apparaît, votre Héros regagne tous ses PV. Gagnez 2 XP.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onArrive",
+          "ops": [
+            {
+              "op": "heroGainPv",
+              "n": 99
+            },
+            {
+              "op": "gainXp",
+              "n": 2
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["hero-gain-pv", "gain-xp"]
       }
     ],
     "keywords": [],
