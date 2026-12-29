@@ -1153,4 +1153,24 @@ export const CARD_SCRIPTS: Record<string, Record<number, CardScriptEntry>> = {
       ],
     },
   },
+  // ── Amakna (vague 2) ───────────────────────────────────────────────────────
+  // « Quand le Dofus Ébène apparaît, vous pouvez détruire l'Allié de votre choix
+  //   dans le Monde ou dans un Havre Sac. Gagnez 2 XP. »
+  "dofus-ebene-amakna": {
+    1: {
+      trigger: "onArrive",
+      ops: [
+        { op: "destroyTarget", filter: { types: ["Allié"] } },
+        { op: "gainXp", n: 2 },
+      ],
+    },
+  },
+  // « Détruisez Fass Larage : Annulez les effets de l'Action ou du Sort qui vient d'être joué. »
+  "fass-larage-amakna": {
+    0: {
+      trigger: "onTap",
+      reactionOnly: true,
+      ops: [{ op: "cancelLastPlayed" }],
+    },
+  },
 };
