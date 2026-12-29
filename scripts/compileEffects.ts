@@ -56,6 +56,7 @@ const EXTENSION_FILES = [
   "otomai.json",
   "pandala.json",
   "reveil-des-dragons.json",
+  "cadeau-de-nowel.json",
 ];
 
 const CANONICAL_ELEMENTS: Record<string, string> = {

@@ -1173,4 +1173,28 @@ export const CARD_SCRIPTS: Record<string, Record<number, CardScriptEntry>> = {
       ops: [{ op: "cancelLastPlayed" }],
     },
   },
+  // ── Réveil des dragons & Cadeau de Nowel ───────────────────────────────────
+  // « Apparition Monde. Détruisez toutes les autres cartes dans le monde. »
+  "grougaloragran-reveil-des-dragons": {
+    3: {
+      trigger: "onArrive",
+      ops: [{ op: "destroyAll", zones: ["monde"], controller: "any" }],
+    },
+  },
+  // « Inclinez Papa Nowel : Le Papa Nowel inflige 3 Dommages Feu à l'Allié de votre choix. »
+  "papa-nowel-cadeau-de-nowel": {
+    0: {
+      trigger: "onTap",
+      ops: [
+        {
+          op: "damageTarget",
+          n: 3,
+          element: "Feu",
+          heroes: false,
+          zones: ["monde", "havreSac"],
+          explicitElement: true,
+        },
+      ],
+    },
+  },
 };

@@ -44,7 +44,18 @@
         "description": "Apparition Monde. Détruisez toutes les autres cartes dans le monde.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onArrive",
+          "ops": [
+            {
+              "op": "destroyAll",
+              "zones": ["monde"],
+              "controller": "any"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["destroy-all"]
       },
       {
         "description": "Au début de votre tour, vous perdez la partie.",
