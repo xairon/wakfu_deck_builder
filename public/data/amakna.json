@@ -115,7 +115,18 @@
         "description": "Le joueur de votre choix gagne 1 PM jusqu'à la fin de son prochain tour.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onPlay",
+          "ops": [
+            {
+              "op": "playerGainStat",
+              "stat": "pm",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["player-gain-stat"]
       }
     ],
     "keywords": [],
@@ -838,7 +849,17 @@
         "description": "Placez Bigou Drif en bloqueur devant l'Allié ou Héros attaquant de votre choix.",
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "ops": [
+            {
+              "op": "grantBonusBlock",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["grant-bonus-block"]
       }
     ],
     "keywords": [],
@@ -1188,7 +1209,22 @@
         "description": "Au début de votre tour, vous pouvez vous défausser d'une carte de votre main. Si vous le faites, piochez une carte.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTurnStart",
+          "optional": true,
+          "ops": [
+            {
+              "op": "costDiscard",
+              "n": 1
+            },
+            {
+              "op": "draw",
+              "n": 1
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cost-discard", "draw"]
       }
     ],
     "keywords": [],

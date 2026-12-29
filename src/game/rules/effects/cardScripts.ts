@@ -1125,4 +1125,32 @@ export const CARD_SCRIPTS: Record<string, Record<number, CardScriptEntry>> = {
     2: { kind: "ruling" },
     3: { kind: "ruling" },
   },
+
+  // ── Amakna (vague 1) ───────────────────────────────────────────────────────
+  // « Le joueur de votre choix gagne 1 PM jusqu'à la fin de son prochain tour. »
+  "acceleration-amakna": {
+    0: {
+      trigger: "onPlay",
+      ops: [{ op: "playerGainStat", stat: "pm", n: 1 }],
+    },
+  },
+  // « Placez Bigou Drif en bloqueur devant l'Allié ou Héros attaquant de votre choix. »
+  "bigou-drif-amakna": {
+    0: {
+      trigger: "onTap",
+      ops: [{ op: "grantBonusBlock", n: 1 }],
+    },
+  },
+  // « Au début de votre tour, vous pouvez vous défausser d'une carte de votre main.
+  //   Si vous le faites, piochez une carte. »
+  "bworky-amakna": {
+    1: {
+      trigger: "onTurnStart",
+      optional: true,
+      ops: [
+        { op: "costDiscard", n: 1 },
+        { op: "draw", n: 1 },
+      ],
+    },
+  },
 };
