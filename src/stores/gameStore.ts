@@ -2659,6 +2659,9 @@ export const useGameStore = defineStore("game", () => {
   }
 
   function activateCardEffect(instanceId: string): boolean {
+    if (assistEffects.value && !online.value && hasTapPower(instanceId)) {
+      return activateTapPower(instanceId);
+    }
     const inst = state.value.instances[instanceId];
     if (!inst) return false;
     const card = getCard(inst.cardId);
