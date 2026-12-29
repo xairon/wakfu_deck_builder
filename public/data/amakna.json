@@ -636,7 +636,7 @@
             {
               "op": "damageTarget",
               "n": 1,
-              "element": "Neutre",
+              "element": "Terre",
               "heroes": true,
               "zones": ["monde", "havreSac"]
             }

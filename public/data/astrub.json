@@ -338,7 +338,7 @@
             {
               "op": "damageMultiTarget",
               "n": 1,
-              "element": "Neutre",
+              "element": "Air",
               "count": 3,
               "heroes": true,
               "combatRole": "inCombat",
@@ -6623,7 +6623,7 @@
             {
               "op": "damageTarget",
               "n": 1,
-              "element": "Neutre",
+              "element": "Terre",
               "heroes": true,
               "combatRole": "inCombat",
               "zones": ["monde", "havreSac"]

@@ -4991,7 +4991,7 @@
             {
               "op": "damageTarget",
               "n": 2,
-              "element": "Neutre",
+              "element": "Feu",
               "heroes": true,
               "zones": ["monde", "havreSac"]
             },
@@ -7820,7 +7820,7 @@
             {
               "op": "damageTarget",
               "n": 2,
-              "element": "Neutre",
+              "element": "Feu",
               "heroes": true,
               "zones": ["monde", "havreSac"]
             }
