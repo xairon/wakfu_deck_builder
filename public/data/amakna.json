@@ -2695,7 +2695,22 @@
         "description": "Quand le Dofus Ébène apparaît, vous pouvez détruire l'Allié de votre choix dans le Monde ou dans un Havre Sac. Gagnez 2 XP.",
         "isOncePerTurn": false,
         "requiresIncline": false,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onArrive",
+          "ops": [
+            {
+              "op": "destroyTarget",
+              "zones": ["monde", "havreSac"],
+              "what": "Allié"
+            },
+            {
+              "op": "gainXp",
+              "n": 2
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["destroy-target", "gain-xp"]
       }
     ],
     "keywords": [],
@@ -3363,7 +3378,17 @@
         "elements": ["Neutre"],
         "isOncePerTurn": false,
         "requiresIncline": true,
-        "coverage": "uncovered"
+        "compiled": {
+          "trigger": "onTap",
+          "reactionOnly": true,
+          "ops": [
+            {
+              "op": "cancelLastPlayed"
+            }
+          ]
+        },
+        "coverage": "manual",
+        "mechanics": ["cancel-last-played"]
       }
     ],
     "keywords": [],

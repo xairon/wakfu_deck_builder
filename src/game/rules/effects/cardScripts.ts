@@ -1160,7 +1160,7 @@ export const CARD_SCRIPTS: Record<string, Record<number, CardScriptEntry>> = {
     1: {
       trigger: "onArrive",
       ops: [
-        { op: "destroyTarget", filter: { types: ["Allié"] } },
+        { op: "destroyTarget", zones: ["monde", "havreSac"], what: "Allié" },
         { op: "gainXp", n: 2 },
       ],
     },
