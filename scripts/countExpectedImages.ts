@@ -9,7 +9,7 @@ interface Card {
 
 async function countExpectedImages(): Promise<void> {
   // Trouver tous les fichiers JSON
-  const jsonFiles = await glob("data/*.json");
+  const jsonFiles = await glob("public/data/*.json");
   const allCards: Card[] = [];
 
   // Charger toutes les cartes

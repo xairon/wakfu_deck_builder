@@ -15,7 +15,7 @@ interface Card {
 async function checkIds() {
   try {
     console.log("🔍 Lecture des fichiers JSON...");
-    const jsonFiles = await glob("data/*.json");
+    const jsonFiles = await glob("public/data/*.json");
     const allCards: { [key: string]: Card } = {};
     const duplicateIds: string[] = [];
     const extensionCards: { [key: string]: Card[] } = {};

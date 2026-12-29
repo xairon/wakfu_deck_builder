@@ -41,7 +41,7 @@ function getExtensionSlug(extensionName: string): string {
 async function updateCardIds() {
   try {
     console.log("🔍 Lecture des fichiers JSON...");
-    const jsonFiles = await glob("data/*.json");
+    const jsonFiles = await glob("public/data/*.json");
     const imagesDir = path.join("data", "images");
     const imageRenames: Array<{ old: string; new: string }> = [];
     const updatedFiles: string[] = [];

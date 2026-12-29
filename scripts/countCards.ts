@@ -14,7 +14,7 @@ interface Card {
 
 async function countCards() {
   try {
-    const jsonFiles = await glob("data/*.json");
+    const jsonFiles = await glob("public/data/*.json");
     const extensionCounts: { [key: string]: number } = {};
     const heroes: { id: string; name: string; extension: string }[] = [];
     let totalCards = 0;
