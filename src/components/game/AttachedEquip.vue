@@ -18,10 +18,16 @@ import { useGameStore } from "@/stores/gameStore";
 import { useCardStore } from "@/stores/cardStore";
 import GameCard from "./GameCard.vue";
 
-const props = defineProps<{
-  bearer: RedactedInstance;
-  selectedId: string | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    bearer: RedactedInstance;
+    selectedId: string | null;
+    variant?: "overlay" | "rail";
+  }>(),
+  {
+    variant: "overlay",
+  },
+);
 const emit = defineEmits<{
   (e: "select", instanceId: string): void;
   (e: "zoom", instanceId: string): void;
@@ -56,7 +62,32 @@ const items = computed<{ inst: RedactedInstance; card: Card | null }[]>(() => {
 
 <template>
   <div
-    v-if="items.length"
+    v-if="items.length && props.variant === 'rail'"
+    class="attach-rail"
+    aria-label="Équipements du Héros"
+    data-testid="hero-equip-rail"
+  >
+    <span class="attach-rail__label">Équip. Héros ({{ items.length }})</span>
+    <div class="attach-rail__cards">
+      <div
+        v-for="a in items"
+        :key="a.inst.instanceId"
+        class="attach-rail__card"
+      >
+        <GameCard
+          :instance="a.inst"
+          :card="a.card"
+          draggable
+          :selected="a.inst.instanceId === selectedId"
+          @select="emit('select', a.inst.instanceId)"
+          @zoom="emit('zoom', a.inst.instanceId)"
+          @ctrl-click="emit('ctrlClick', a.inst.instanceId)"
+        />
+      </div>
+    </div>
+  </div>
+  <div
+    v-else-if="items.length"
     class="attach"
     aria-label="Équipements attachés"
     data-testid="attached-equip"
@@ -105,5 +136,39 @@ const items = computed<{ inst: RedactedInstance; card: Card | null }[]>(() => {
 }
 .attach__card + .attach__card {
   margin-left: -18%;
+}
+.attach-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(16, 13, 10, 0.72);
+  border: 1px solid rgba(240, 166, 43, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+.attach-rail__label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(240, 166, 43, 0.9);
+  white-space: nowrap;
+}
+.attach-rail__cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.attach-rail__card {
+  width: 56px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+@media (min-width: 1440px) {
+  .attach-rail__card {
+    width: 66px;
+  }
 }
 </style>

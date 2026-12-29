@@ -145,6 +145,7 @@
                   @ctrl-click="onCardCtrlClick(inst.instanceId)"
                 />
                 <AttachedEquip
+                  v-if="!isHeroInstance(inst)"
                   :bearer="inst"
                   :selected-id="selectedId"
                   @select="select"
@@ -159,6 +160,15 @@
                 aria-hidden="true"
               />
             </TransitionGroup>
+            <AttachedEquip
+              v-if="heroInst(opp)"
+              :bearer="heroInst(opp)!"
+              :selected-id="selectedId"
+              variant="rail"
+              @select="select"
+              @zoom="zoomInst"
+              @ctrl-click="onCardCtrlClick"
+            />
           </div>
         </div>
         <div
@@ -326,6 +336,7 @@
               @ctrl-click="onCardCtrlClick(inst.instanceId)"
             />
             <AttachedEquip
+              v-if="!isHeroInstance(inst)"
               :bearer="inst"
               :selected-id="selectedId"
               @select="select"
@@ -380,6 +391,7 @@
               @ctrl-click="onCardCtrlClick(inst.instanceId)"
             />
             <AttachedEquip
+              v-if="!isHeroInstance(inst)"
               :bearer="inst"
               :selected-id="selectedId"
               @select="select"
@@ -487,6 +499,7 @@
                   @ctrl-click="onCardCtrlClick(inst.instanceId)"
                 />
                 <AttachedEquip
+                  v-if="!isHeroInstance(inst)"
                   :bearer="inst"
                   :selected-id="selectedId"
                   @select="select"
@@ -501,6 +514,15 @@
                 aria-hidden="true"
               />
             </TransitionGroup>
+            <AttachedEquip
+              v-if="heroInst(me)"
+              :bearer="heroInst(me)!"
+              :selected-id="selectedId"
+              variant="rail"
+              @select="select"
+              @zoom="zoomInst"
+              @ctrl-click="onCardCtrlClick"
+            />
           </div>
         </div>
         <div
@@ -3807,6 +3829,13 @@ function zoomInst(instanceId: string): void {
 }
 
 // ── HUD de siège ─────────────────────────────────────────────────────────────
+function isHeroInstance(inst: RedactedInstance): boolean {
+  return (
+    inst.instanceId === heroInst(me.value)?.instanceId ||
+    inst.instanceId === heroInst(opp.value)?.instanceId
+  );
+}
+
 function heroInst(seat: Seat) {
   const s = view.value.seats[seat];
   const id = s?.heroInstanceId ?? store.state.seats[seat]?.heroInstanceId;

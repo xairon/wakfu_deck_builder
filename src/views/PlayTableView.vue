@@ -888,6 +888,15 @@
           >
             ⚔️ Lancer l'entraînement
           </button>
+          <label class="flex cursor-pointer items-center gap-2 text-xs text-base-content/80">
+            <input
+              v-model="sandboxAssistEffects"
+              type="checkbox"
+              class="checkbox checkbox-xs checkbox-accent"
+              data-testid="sandbox-assist-effects"
+            />
+            <span>Automatiser la résolution des effets</span>
+          </label>
           <span class="text-xs text-base-content/50">
             Contrôle total des deux joueurs · Règles complètes et alternance des tours
           </span>
@@ -2011,6 +2020,7 @@ watch(
 
 const sandboxPlayer1Name = ref("");
 const sandboxPlayer2Name = ref("");
+const sandboxAssistEffects = ref(true);
 
 function startSandboxGame(): void {
   const d1 = sandboxDeck1.value;
@@ -2031,7 +2041,7 @@ function startSandboxGame(): void {
     nameB: p2,
   });
   store.assist = true;
-  store.assistEffects = false;
+  store.assistEffects = sandboxAssistEffects.value;
 }
 
 // ── Mode 2v2 Multijoueur en équipe (En Ligne & Local) ────────────────────────
