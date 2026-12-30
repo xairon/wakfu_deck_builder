@@ -2818,10 +2818,10 @@ onMounted(() => {
         store.isSandbox;
 
       if (bearerInPlay && isEquip) {
-        // CAS 1 : Carte en main en mode assisté
+        // CAS 1 : Carte en main en mode assisté (ou Sandbox avec effets automatisés)
         if (
           store.assist &&
-          !store.isSandbox &&
+          (!store.isSandbox || store.assistEffects) &&
           inst.location.zone === "main" &&
           inst.owner === me.value
         ) {
@@ -2843,7 +2843,7 @@ onMounted(() => {
     const toPlay = spec.zone.zone === "monde" || spec.zone.zone === "havreSac";
     if (
       store.assist &&
-      !store.isSandbox &&
+      (!store.isSandbox || store.assistEffects) &&
       toPlay &&
       inst?.location.zone === "main" &&
       inst.owner === me.value
