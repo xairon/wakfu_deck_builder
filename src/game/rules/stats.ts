@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Moteur de règles — statistiques effectives d'une instance en jeu.
  * La Force effective (204.4, 812.2) compose, dans l'ordre :
  *   base imprimée (face courante) OU définie par un pouvoir continu

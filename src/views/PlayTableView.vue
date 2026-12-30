@@ -1139,7 +1139,10 @@
     </div>
 
     <div class="glayout">
-      <GameBoard class="glayout__board" />
+      <GameBoard
+        v-if="!(store.online && (diceVisible || rollPriorityChoicePending))"
+        class="glayout__board"
+      />
       <aside v-if="showJournal" class="glayout__journal">
         <ActionLog :lines="store.log" />
         <!-- Chat de table (Cadre) : journalisé (SAID), visible des deux
