@@ -3712,9 +3712,18 @@ const isAttachedSelected = computed(() => {
   return false;
 });
 function equipSelected(): void {
-  const id = selectedInst.value?.instanceId;
-  if (!id) return;
-  if (store.attachSelected(id)) selectedId.value = null; // le plateau prend le relais (clic Porteur)
+  const inst = selectedInst.value;
+  if (!inst) return;
+  if (
+    store.assist &&
+    (!store.isSandbox || store.assistEffects) &&
+    inst.location.zone === "main" &&
+    inst.owner === me.value
+  ) {
+    if (store.playFromHand(inst.instanceId)) selectedId.value = null;
+    return;
+  }
+  if (store.attachSelected(inst.instanceId)) selectedId.value = null; // le plateau prend le relais (clic Porteur)
 }
 function detachSelected(): void {
   const id = selectedInst.value?.instanceId;
