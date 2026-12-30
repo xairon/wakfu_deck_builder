@@ -591,7 +591,28 @@ export function createEffectEngine(deps: EffectEngineDeps) {
         ),
       );
     } else {
-      deps.moveTo(instanceId, { zone: "monde" });
+      const pickedCard = deps.getCard(
+        deps.getState().instances[instanceId]?.cardId ?? null,
+      );
+      let attached = false;
+      if (pickedCard?.mainType === "Équipement") {
+        const st = deps.getState();
+        const candidateBearer =
+          (p.sourceId && st.instances[p.sourceId] ? p.sourceId : null) ??
+          st.seats[p.seat]?.heroInstanceId ??
+          null;
+        if (candidateBearer && st.instances[candidateBearer]) {
+          deps.dispatch({
+            actor: p.seat,
+            type: "ATTACH",
+            payload: { instanceId, bearerId: candidateBearer },
+          });
+          attached = true;
+        }
+      }
+      if (!attached) {
+        deps.moveTo(instanceId, { zone: "monde" });
+      }
       if (p.enterTapped) {
         deps.dispatch({
           actor: p.seat,
@@ -602,16 +623,12 @@ export function createEffectEngine(deps: EffectEngineDeps) {
       deps.dispatch(
         say(
           p.seat,
-          `${p.cardName} : la carte cherchée entre en jeu${p.enterTapped ? " (inclinée)" : ""}.`,
+          `${p.cardName} : ${pickedCard?.name ?? "la carte cherchée"} ${attached ? "est équipée" : "entre en jeu"}${p.enterTapped ? " (inclinée)" : ""}.`,
         ),
       );
       // la carte mise en jeu par l'effet « apparaît » : son propre effet
       // d'apparition part en cascade (en queue de file)
-      queueArrivalEffects(
-        p.seat,
-        deps.getCard(deps.getState().instances[instanceId]?.cardId ?? null),
-        instanceId,
-      );
+      queueArrivalEffects(p.seat, pickedCard, instanceId);
     }
     const remaining = p.remaining - 1;
     const picked = (p.picked ?? 0) + 1;
