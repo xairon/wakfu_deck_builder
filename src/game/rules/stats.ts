@@ -122,8 +122,15 @@ export function effectiveForce(
     for (const s of statics) if (s.kind === "forceWhileBlocking") force += s.n;
   }
   // 305.x — bonus de Force conférés par l'équipement / la Monture PORTÉ(E)
-  // (« Le Porteur de X gagne +N en Force »). Le bonus appartient au Porteur.
+  // (« Le Porteur de X gagne +N en Force ») + Force imprimée de l'Équipement.
   for (const b of bearerBonuses(ctx, id)) force += b.force ?? 0;
+  for (const attId of inst.attachments ?? []) {
+    const attInst = ctx.state.instances[attId];
+    const attCard = attInst ? ctx.getCard(attInst.cardId) : null;
+    if (attCard?.mainType === "Équipement" && attCard.stats?.force?.value) {
+      force += attCard.stats.force.value;
+    }
+  }
   return Math.max(
     0,
     force +
