@@ -85,6 +85,19 @@
       🛡{{ resistance }}
     </span>
     <span
+      v-if="heroEquipCount > 0"
+      :key="`equip-${heroEquipCount}`"
+      class="game-card__badge game-card__badge--equip"
+      data-testid="hero-equip-badge"
+      :title="
+        heroEquipCount === 1
+          ? '1 équipement attaché au Héros (voir l\'espace Équipements)'
+          : `${heroEquipCount} équipements attachés au Héros (voir l'espace Équipements)`
+      "
+    >
+      🛡️{{ heroEquipCount }}
+    </span>
+    <span
       v-if="customCounter"
       :key="`custom-${customCounter}`"
       class="game-card__badge game-card__badge--custom"
@@ -233,6 +246,9 @@ const resistance = computed(() => {
 /** Force EFFECTIVE (auras, Vrombyx, jetons) — pas le jeton forceMod brut. */
 const force = computed(() => game.effectiveForceOf(props.instance.instanceId));
 const customCounter = computed(() => props.instance.counters.custom || 0);
+const heroEquipCount = computed(() =>
+  props.card?.mainType === "Héros" ? (props.instance.attachments?.length ?? 0) : 0,
+);
 
 const label = computed(() => props.card?.name ?? "Carte");
 const spine = computed(() => elementColor(props.card?.stats?.niveau?.element));
@@ -311,6 +327,8 @@ const ariaLabel = computed(() => {
   const parts = [label.value];
   if (tapped.value) parts.push("inclinée");
   if (damage.value) parts.push(`${damage.value} dommage(s)`);
+  if (heroEquipCount.value > 0)
+    parts.push(`${heroEquipCount.value} équipement(s) attaché(s)`);
   if (customCounter.value) parts.push(`${customCounter.value} compteur(s)`);
   if (combatRole.value) parts.push(combatRole.value);
   if (willDie.value) parts.push("sera détruite si le combat est résolu");
@@ -486,6 +504,18 @@ const ariaLabel = computed(() => {
   color: #fff;
   font-size: 0.75rem;
 }
+.game-card__badge--equip {
+  top: 28px;
+  left: 6px;
+  background: linear-gradient(180deg, #d97706, #92400e);
+  border: 1px solid #fbbf24;
+  color: #fffbeb;
+  font-size: 11px;
+  gap: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* ── Overlays de combat (Attaquant / Bloquant) ── */
 .game-card__overlay {
@@ -565,8 +595,13 @@ const ariaLabel = computed(() => {
     bottom: 2px;
   }
   .game-card__badge--lvl,
-  .game-card__badge--force {
+  .game-card__badge--force,
+  .game-card__badge--equip {
     left: 2px;
+  }
+  .game-card__badge--equip {
+    top: 20px;
+    font-size: 9px;
   }
   .game-card__badge--foreign {
     top: 2px;
