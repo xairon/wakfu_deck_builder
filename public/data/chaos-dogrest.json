@@ -3120,7 +3120,7 @@
     "id": "industrie-magique-chaos-dogrest",
     "name": "Industrie Magique",
     "mainType": "Zone",
-    "subTypes": ["Unique"],
+    "subTypes": ["Usine"],
     "extension": {
       "name": "Chaos d'Ogrest",
       "number": "128/162",
