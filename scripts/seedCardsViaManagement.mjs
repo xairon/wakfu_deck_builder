@@ -30,6 +30,7 @@ const EXTENSION_FILES = [
   "ankama-convention-5",
   "astrub",
   "bonta-brakmar",
+  "cadeau-de-nowel",
   "chaos-dogrest",
   "dofus-collection",
   "ile-des-wabbits",
